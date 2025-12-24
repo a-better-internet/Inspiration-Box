@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Peterlin Analog Chaos Synthesizer v5</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspiration Box</title>
+    <style>
+        :root {
+            --bg-color: #f0f0f0;
+            --wood-light: #e6c288;
+            --wood-dark: #c19a6b;
+            --knob-color: #333;
+            --knob-indicator: #fff;
+            
+            /* Jack Colors */
+            --jack-red: #e74c3c;
+            --jack-orange: #e67e22;
+            --jack-blue: #3498db;
+            --jack-grey: #95a5a6;
+            --jack-white: #ecf0f1;
+            --jack-black: #2c3e50;
+            
+            --jack-highlight: #2ecc71; 
+            --te-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: var(--te-font);
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* SVG Cable Layer */
+        #cable-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999; 
+        }
+
+        .enclosure {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--wood-light),
+                var(--wood-light) 10px,
+                var(--wood-dark) 10px,
+                var(--wood-dark) 20px
+            );
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        /* Wood grain texture overlay */
+        .enclosure::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmaWx0ZXIgaWQ9Im4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbik3IG9wYWNpdHk9IjAuMTUiLz48L3N2Zz4=');
+            opacity: 0.4;
+            pointer-events: none;
+            border-radius: 20px;
+        }
+
+        /* KNOBS */
+        .knob-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .knob {
+            width: 60px;
+            height: 60px;
+            background: var(--knob-color);
+            border-radius: 50%;
+            position: relative;
+            cursor: ns-resize;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: transform 0.1s;
+        }
+
+        .knob::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 20px;
+            background: var(--knob-indicator);
+            border-radius: 2px;
+        }
+
+        /* JACKS */
+        .jack-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 20;
+        }
+
+        .jack {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 8px solid #333; 
+            background: #222;
+            box-shadow: inset 0 0 10px #000;
+            cursor: crosshair;
+            position: relative;
+            transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
+            z-index: 21; 
+        }
+        
+        .jack:hover { transform: scale(1.1); }
+
+        /* Strict Color Classes */
+        .jack.red { border-color: var(--jack-red); }
+        .jack.blue { border-color: var(--jack-blue); }
+        .jack.orange { border-color: var(--jack-orange); }
+        .jack.grey { border-color: var(--jack-grey); }
+        .jack.white { border-color: var(--jack-white); }
+        .jack.black { border-color: var(--jack-black); }
+
+        /* LED Overlay */
+        .jack-led {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 0 10px white;
+            transition: opacity 0.05s;
+        }
+
+        .jack.valid-target {
+            border-color: var(--jack-highlight) !important;
+            box-shadow: 0 0 15px var(--jack-highlight), inset 0 0 10px #000;
+            transform: scale(1.15);
+        }
+
+        /* LABELS */
+        .label {
+            position: absolute;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+            text-transform: uppercase;
+            pointer-events: none;
+            text-align: center;
+            background: rgba(255,255,255,0.7);
+            padding: 2px 4px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        /* GRID POSITIONS */
+        .pos-0-0 { grid-column: 1; grid-row: 1; } 
+        .pos-0-1 { grid-column: 1; grid-row: 2; } 
+        .pos-0-2 { grid-column: 1; grid-row: 3; } 
+        .pos-0-3 { grid-column: 1; grid-row: 4; } 
+        .pos-0-4 { grid-column: 1; grid-row: 5; } 
+        
+        .pos-1-0 { grid-column: 2; grid-row: 1; } 
+        .pos-1-4 { grid-column: 2; grid-row: 5; } 
+
+        .pos-2-1 { grid-column: 3; grid-row: 2; } 
+        .pos-2-2 { grid-column: 3; grid-row: 3; } 
+        .pos-2-3 { grid-column: 3; grid-row: 4; } 
+
+        .pos-3-0 { grid-column: 4; grid-row: 1; } 
+        .pos-3-1 { grid-column: 4; grid-row: 2; } 
+        .pos-3-4 { grid-column: 4; grid-row: 5; } 
+
+        .pos-4-0 { grid-column: 5; grid-row: 1; } 
+        .pos-4-1 { grid-column: 5; grid-row: 2; } 
+        .pos-4-2 { grid-column: 5; grid-row: 3; } 
+        .pos-4-3 { grid-column: 5; grid-row: 4; } 
+        .pos-4-4 { grid-column: 5; grid-row: 5; } 
+
+        #start-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: background 0.2s;
+            z-index: 1000;
+        }
+
+        #start-btn:hover { background: #555; }
+
+        .scope-container {
+            margin-top: 10px;
+            width: 500px;
+            height: 60px;
+            background: #222;
+            border-radius: 4px;
+            overflow: hidden;
+            z-index: 1000;
+        }
+        canvas#scope { width: 100%; height: 100%; }
+
+    </style>
+</head>
+<body>
+
+    <div class="enclosure">
+        <div class="jack-container pos-0-0"><div class="jack blue" data-node="pitchA" title="Pitch A CV In"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-0-1"><div class="jack red" data-node="sqA" title="Square A Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-0-2"><div class="jack orange" data-node="triA" title="Triangle A Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-0-3"><div class="jack white" data-node="main" title="Main Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-0-4"><div class="jack black" title="Ground"></div></div>
+
+        <div class="knob-container pos-1-0">
+            <div class="knob" data-param="pitchA" data-min="5" data-max="2000" data-scale="log"></div>
+            <div class="label" style="top: -15px;">PITCH A</div>
+        </div>
+        <div class="knob-container pos-1-4">
+            <div class="knob" data-param="pitchB" data-min="5" data-max="6000" data-scale="log"></div>
+            <div class="label" style="bottom: -15px;">PITCH B</div>
+        </div>
+
+        <div class="knob-container pos-2-1">
+            <div class="knob" data-param="runglerToA" data-min="0" data-max="1000"></div>
+            <div class="label" style="top: -15px;">RUNGLER->A</div>
+        </div>
+        <div class="knob-container pos-2-2">
+            <div class="knob" data-param="runglerToCutoff" data-min="0" data-max="2000"></div>
+            <div class="label" style="bottom: -20px; z-index:20;">RUNGLER->FILT</div>
+        </div>
+        <div class="knob-container pos-2-3">
+            <div class="knob" data-param="aToCutoff" data-min="0" data-max="2000"></div>
+            <div class="label" style="bottom: -15px;">OSC A->FILT</div>
+        </div>
+
+        <div class="knob-container pos-3-0">
+            <div class="knob" data-param="cutoff" data-min="20" data-max="10000" data-scale="log"></div>
+            <div class="label" style="top: -15px;">CUTOFF</div>
+        </div>
+        <div class="knob-container pos-3-1">
+            <div class="knob" data-param="runglerToB" data-min="0" data-max="1000"></div>
+            <div class="label" style="top: -15px;">RUNGLER->B</div>
+        </div>
+        <div class="knob-container pos-3-4">
+            <div class="knob" data-param="res" data-min="0" data-max="20"></div>
+            <div class="label" style="bottom: -15px;">RES</div>
+        </div>
+
+        <div class="jack-container pos-4-0"><div class="jack blue" data-node="cutoff" title="Cutoff CV In"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-4-1"><div class="jack red" data-node="sqB" title="Square B Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-4-2"><div class="jack orange" data-node="triB" title="Triangle B Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-4-3"><div class="jack grey" data-node="rungler" title="Rungler CV Out"><div class="jack-led"></div></div></div>
+        <div class="jack-container pos-4-4"><div class="jack blue" data-node="pitchB" title="Pitch B CV In"><div class="jack-led"></div></div></div>
+    </div>
+
+    <div class="scope-container">
+        <canvas id="scope"></canvas>
+    </div>
+
+    <button id="start-btn">Power On</button>
+    <svg id="cable-canvas"></svg>
+
+<script id="rungler-processor-code" type="javascript/worker">
+class RunglerProcessor extends AudioWorkletProcessor {
+    constructor() {
+        super();
+        this.shiftRegister = 0; // 8 bit shift register
+        this.lastClock = 0; // To detect edges on Input 0 (Osc A)
+    }
+
+    process(inputs, outputs, parameters) {
+        // Inputs[0] = Clock (Osc A Square)
+        // Inputs[1] = Data (Osc B Square)
+        // Outputs[0] = Rungler CV (3-bit DAC)
+        
+        const inputClock = inputs[0];
+        const inputData = inputs[1];
+        const output = outputs[0];
+
+        // If no inputs, be silent
+        if (!inputClock || !inputClock[0]) return true;
+
+        const clockChannel = inputClock[0];
+        // If Data input is not connected, default to 0
+        const dataChannel = (inputData && inputData[0]) ? inputData[0] : new Float32Array(clockChannel.length);
+        const outputChannel = output[0];
+
+        for (let i = 0; i < clockChannel.length; i++) {
+            const clockSample = clockChannel[i];
+            const dataSample = dataChannel[i];
+
+            // Rising Edge Detection on Clock (Osc A)
+            if (this.lastClock <= 0 && clockSample > 0) {
+                // Determine new bit
+                // Logic: (Last Bit of ShiftReg) XOR (Osc B Comparator)
+                const bit0 = this.shiftRegister & 1;
+                const oscBComp = dataSample > 0 ? 1 : 0;
+                
+                const newBit = bit0 ^ oscBComp;
+                
+                // Shift and insert
+                this.shiftRegister = (this.shiftRegister >> 1) | (newBit << 7);
+            }
+            this.lastClock = clockSample;
+
+            // 3-bit DAC Output (Bits 0, 1, 2)
+            // Normalized to 0.0 - 1.0 range
+            const dac = (this.shiftRegister & 0x07) / 7.0;
+            
+            outputChannel[i] = dac; 
+        }
+
+        return true;
+    }
+}
+registerProcessor('rungler-processor', RunglerProcessor);
+</script>
+
+<script>
+    // --- Configuration ---
+    const JACK_COLORS = {
+        'red': '#e74c3c',
+        'orange': '#e67e22',
+        'blue': '#3498db',
+        'grey': '#95a5a6',
+        'white': '#ecf0f1',
+        'black': '#2c3e50'
+    };
+
+    // --- Audio Context and Nodes ---
+    let ctx;
+    let oscA, oscB, filter;
+    let gainA, gainB, gainMain;
+    let runglerNode; // Now an AudioWorkletNode
+    let analyzer;
+    let mainVolume;
+    
+    // Gain Nodes for internal modulation routing
+    let g_runglerToA, g_runglerToB, g_runglerToCutoff, g_aToCutoff;
+    
+    // Nodes for patch bay (ALL GainNodes for unrestricted patching)
+    // We store these in a map to look them up via 'data-node' attributes
+    let nodes = {}; 
+    
+    // LED Analyzers
+    let ana_sqA, ana_sqB, ana_triA, ana_triB, ana_rungler;
+
+    let isPlaying = false;
+    let animationId;
+
+    const UI = {
+        knobs: document.querySelectorAll('.knob'),
+        jacks: document.querySelectorAll('.jack'),
+        canvas: document.getElementById('cable-canvas'),
+        scope: document.getElementById('scope'),
+        scopeCtx: document.getElementById('scope').getContext('2d'),
+        cables: [],
+        activeCable: null
+    };
+
+    // --- Audio Engine Initialization ---
+    async function initAudio() {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // 1. Load AudioWorklet
+        const runglerCode = document.getElementById('rungler-processor-code').textContent;
+        const blob = new Blob([runglerCode], { type: 'application/javascript' });
+        await ctx.audioWorklet.addModule(URL.createObjectURL(blob));
+
+        // 2. Instantiate Rungler Worklet
+        runglerNode = new AudioWorkletNode(ctx, 'rungler-processor', {
+            numberOfInputs: 2,
+            numberOfOutputs: 1
+        });
+
+        // 3. Oscillators
+        oscA = ctx.createOscillator();
+        oscA.type = 'triangle'; 
+        oscA.start();
+
+        oscB = ctx.createOscillator();
+        oscB.type = 'triangle';
+        oscB.start();
+
+        // 4. Filter 
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+
+        // 5. Routing Gains (Modulation Amounts)
+        g_runglerToA = ctx.createGain();
+        g_runglerToB = ctx.createGain();
+        g_runglerToCutoff = ctx.createGain();
+        g_aToCutoff = ctx.createGain();
+
+        // 6. Initialize Patch Points (The "Unrestricted" Layer)
+        // Every accessible point on the UI is now a GainNode.
+        // This allows inputs to be outputs and outputs to be inputs electrically.
+        
+        // Inputs
+        nodes.pitchA = ctx.createGain(); nodes.pitchA.gain.value = 1;
+        nodes.pitchB = ctx.createGain(); nodes.pitchB.gain.value = 1;
+        nodes.cutoff = ctx.createGain(); nodes.cutoff.gain.value = 1;
+        
+        // Outputs
+        nodes.sqA = ctx.createGain();
+        nodes.triA = ctx.createGain();
+        nodes.sqB = ctx.createGain();
+        nodes.triB = ctx.createGain();
+        nodes.rungler = ctx.createGain();
+        nodes.main = ctx.createGain();
+
+        // Connect Input Gains to Targets
+        nodes.pitchA.connect(oscA.frequency);
+        nodes.pitchB.connect(oscB.frequency);
+        nodes.cutoff.connect(filter.frequency);
+
+        // 7. COMPARATOR / PWM CIRCUIT
+        let shaperA = ctx.createWaveShaper();
+        shaperA.curve = makeComparatorCurve(); 
+        let shaperB = ctx.createWaveShaper();
+        shaperB.curve = makeComparatorCurve();
+
+        let pwmMixerA = ctx.createGain();
+        let pwmMixerB = ctx.createGain();
+        
+        let pwmGainA = ctx.createGain(); 
+        pwmGainA.gain.value = 0.8; 
+        let pwmGainB = ctx.createGain();
+        pwmGainB.gain.value = 0.8;
+
+        // 8. Wiring the Circuit
+        
+        // Triangle Outputs (Direct)
+        oscA.connect(nodes.triA);
+        oscB.connect(nodes.triB);
+
+        // Comparator A Flow: OscA(Tri) + Rungler(PWM) -> Shaper -> SqOut
+        oscA.connect(pwmMixerA);
+        runglerNode.connect(pwmGainA).connect(pwmMixerA); 
+        pwmMixerA.connect(shaperA).connect(nodes.sqA);
+
+        // Comparator B Flow: OscB(Tri) + Rungler(PWM) -> Shaper -> SqOut
+        oscB.connect(pwmMixerB);
+        runglerNode.connect(pwmGainB).connect(pwmMixerB); 
+        pwmMixerB.connect(shaperB).connect(nodes.sqB);
+
+        // Rungler Worklet Inputs (Feedback Loop)
+        shaperA.connect(runglerNode, 0, 0);
+        shaperB.connect(runglerNode, 0, 1);
+
+        // Rungler Output
+        runglerNode.connect(nodes.rungler);
+
+        // 9. Internal Connections (Pitch/Filter Mod)
+        nodes.rungler.connect(g_runglerToA).connect(oscA.frequency);
+        nodes.rungler.connect(g_runglerToB).connect(oscB.frequency);
+        nodes.rungler.connect(g_runglerToCutoff).connect(filter.frequency);
+        oscA.connect(g_aToCutoff).connect(filter.frequency);
+
+        // 10. Main Audio Path
+        nodes.sqA.connect(filter);
+        nodes.sqB.connect(filter);
+        nodes.triA.connect(filter); 
+        
+        filter.connect(nodes.main);
+        
+        mainVolume = ctx.createGain();
+        mainVolume.gain.value = 0.4; 
+        nodes.main.connect(mainVolume);
+        mainVolume.connect(ctx.destination);
+        
+        // 11. Analysis for Visuals
+        analyzer = ctx.createAnalyser();
+        nodes.main.connect(analyzer);
+
+        ana_sqA = createLEDAnalyzer(nodes.sqA);
+        ana_sqB = createLEDAnalyzer(nodes.sqB);
+        ana_triA = createLEDAnalyzer(nodes.triA);
+        ana_triB = createLEDAnalyzer(nodes.triB);
+        ana_rungler = createLEDAnalyzer(nodes.rungler);
+
+        initializeControls();
+        animate();
+    }
+
+    function createLEDAnalyzer(sourceNode) {
+        let ana = ctx.createAnalyser();
+        ana.fftSize = 32;
+        sourceNode.connect(ana);
+        return ana;
+    }
+
+    function makeComparatorCurve() {
+        const n_samples = 44100;
+        const curve = new Float32Array(n_samples);
+        for (let i = 0; i < n_samples; ++i) {
+            const x = i * 2 / n_samples - 1;
+            curve[i] = x < 0 ? -1 : 1; 
+        }
+        return curve;
+    }
+
+    // --- UI/Control Initialization ---
+    function initializeControls() {
+        UI.knobs.forEach(knob => {
+            if(knob.dataset.init === "true") return;
+            knob.dataset.init = "true";
+
+            let val = 0.5;
+            let min = parseFloat(knob.dataset.min);
+            let max = parseFloat(knob.dataset.max);
+            let paramName = knob.dataset.param;
+            let useLog = knob.dataset.scale === 'log';
+            
+            setKnob(knob, val);
+
+            let isDragging = false;
+            let startY;
+            let startVal;
+
+            knob.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startY = e.clientY;
+                startVal = val;
+                document.body.style.cursor = 'ns-resize';
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                let delta = startY - e.clientY;
+                val = Math.min(1, Math.max(0, startVal + delta * 0.01));
+                setKnob(knob, val);
+                
+                // SCALING LOGIC: Logarithmic vs Linear
+                let actualValue;
+                if (useLog) {
+                    actualValue = min * Math.pow(max / min, val);
+                } else {
+                    actualValue = min + (val * (max - min));
+                }
+                
+                updateParam(paramName, actualValue);
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                document.body.style.cursor = 'default';
+            });
+            
+            // Initial value set (log-aware)
+            let initVal;
+            if (useLog) {
+                 initVal = min * Math.pow(max / min, 0.5);
+            } else {
+                 initVal = min + (0.5 * (max - min));
+            }
+            updateParam(paramName, initVal);
+        });
+
+        setupPatching();
+    }
+
+    function updateParam(name, value) {
+        if(!ctx) return;
+        const time = ctx.currentTime;
+        switch(name) {
+            case 'pitchA': oscA.frequency.setTargetAtTime(value, time, 0.05); break;
+            case 'pitchB': oscB.frequency.setTargetAtTime(value, time, 0.05); break;
+            case 'cutoff': filter.frequency.setTargetAtTime(value, time, 0.05); break;
+            case 'res': filter.Q.setTargetAtTime(value, time, 0.05); break;
+            case 'runglerToA': g_runglerToA.gain.setTargetAtTime(value, time, 0.05); break;
+            case 'runglerToB': g_runglerToB.gain.setTargetAtTime(value, time, 0.05); break;
+            case 'runglerToCutoff': g_runglerToCutoff.gain.setTargetAtTime(value, time, 0.05); break;
+            case 'aToCutoff': g_aToCutoff.gain.setTargetAtTime(value, time, 0.05); break;
+        }
+    }
+
+    function setKnob(el, val) {
+        let deg = -135 + (val * 270);
+        el.style.transform = `rotate(${deg}deg)`;
+    }
+
+    // --- Unrestricted Patching System ---
+    function setupPatching() {
+        UI.jacks.forEach(jack => {
+            jack.removeEventListener('mousedown', startPatch); 
+            jack.addEventListener('mousedown', startPatch);
+        });
+    }
+
+    function startPatch(e) {
+        const jack = e.target.closest('.jack');
+        if (!jack || jack.classList.contains('black')) return; 
+
+        e.preventDefault(); 
+        e.stopPropagation();
+        
+        // UNRESTRICTED: Highlight ALL jacks (except self and ground)
+        // This signifies that ANY connection is electrically possible
+        UI.jacks.forEach(j => {
+            if (j !== jack && !j.classList.contains('black')) {
+                j.classList.add('valid-target');
+            }
+        });
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        
+        let colorClass = Array.from(jack.classList).find(c => JACK_COLORS[c]);
+        let color = JACK_COLORS[colorClass] || '#ffffff';
+        
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', '4');
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke-linecap', 'round');
+        line.style.opacity = '0.8';
+        line.style.pointerEvents = 'none'; 
+        UI.canvas.appendChild(line);
+        
+        UI.activeCable = {
+            element: line,
+            startJack: jack,
+            startX: getCenter(jack).x,
+            startY: getCenter(jack).y
+        };
+
+        window.addEventListener('mousemove', dragPatch);
+        window.addEventListener('mouseup', endPatch);
+    }
+
+    function dragPatch(e) {
+        if(!UI.activeCable) return;
+        const endX = e.clientX;
+        const endY = e.clientY;
+        updateCableVisual(UI.activeCable, endX, endY);
+    }
+
+    function endPatch(e) {
+        window.removeEventListener('mousemove', dragPatch);
+        window.removeEventListener('mouseup', endPatch);
+        
+        UI.jacks.forEach(j => j.classList.remove('valid-target'));
+
+        let target = document.elementFromPoint(e.clientX, e.clientY);
+        if(target && !target.classList.contains('jack')) {
+            target = target.closest('.jack');
+        }
+
+        if (target && target.classList.contains('jack') && 
+            target !== UI.activeCable.startJack && 
+            !target.classList.contains('black')) {
+                
+            finalizeConnection(UI.activeCable.startJack, target, UI.activeCable);
+        } else {
+            UI.activeCable.element.remove();
+        }
+        UI.activeCable = null;
+    }
+
+    function finalizeConnection(jack1, jack2, cableObj) {
+        // GENERIC CONNECTION LOGIC
+        // We do not check for 'input' vs 'output' types anymore.
+        // We simply map the jack to its underlying AudioNode and connect them.
+        
+        let node1 = nodes[jack1.dataset.node];
+        let node2 = nodes[jack2.dataset.node];
+
+        if(node1 && node2) {
+            let cableGain = ctx.createGain();
+            cableGain.gain.value = 500; // Standard Modular Level Scaling
+            
+            // Flow: Jack 1 (Start) -> Cable -> Jack 2 (End)
+            // This works bi-directionally in the user's mind, but electrically we flow drag->drop.
+            node1.connect(cableGain);
+            cableGain.connect(node2);
+            
+            // Visual Snap
+            let endCoords = getCenter(jack2);
+            cableObj.startX = getCenter(jack1).x;
+            cableObj.startY = getCenter(jack1).y;
+            updateCableVisual(cableObj, endCoords.x, endCoords.y);
+            
+            UI.cables.push({ cable: cableObj, gain: cableGain });
+        } else {
+            cableObj.element.remove();
+        }
+    }
+
+    function getCenter(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
+    }
+
+    function updateCableVisual(cable, endX, endY) {
+        const x1 = cable.startX;
+        const y1 = cable.startY;
+        
+        const dist = Math.sqrt(Math.pow(endX - x1, 2) + Math.pow(endY - y1, 2));
+        const slack = Math.min(150, dist * 0.4 + 20);
+        
+        const path = `M ${x1} ${y1} C ${x1} ${y1 + slack}, ${endX} ${endY + slack}, ${endX} ${endY}`;
+        cable.element.setAttribute('d', path);
+    }
+
+    // --- Visualization Loop ---
+    function getAverageVolume(ana) {
+        if(!ana) return 0;
+        let array = new Uint8Array(ana.frequencyBinCount);
+        ana.getByteTimeDomainData(array);
+        let sum = 0;
+        for(let i=0; i<array.length; i++) {
+            sum += Math.abs(array[i] - 128);
+        }
+        return sum / array.length; 
+    }
+
+    function animate() {
+        animationId = requestAnimationFrame(animate);
+        
+        // Scope
+        if(analyzer) {
+            const bufferLength = analyzer.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyzer.getByteTimeDomainData(dataArray);
+
+            const w = UI.scope.width;
+            const h = UI.scope.height;
+            const c = UI.scopeCtx;
+
+            c.fillStyle = '#222';
+            c.fillRect(0, 0, w, h);
+            c.lineWidth = 2;
+            c.strokeStyle = '#3498db'; 
+            c.beginPath();
+
+            const sliceWidth = w * 1.0 / bufferLength;
+            let x = 0;
+
+            for(let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * h/2;
+                if(i === 0) c.moveTo(x, y);
+                else c.lineTo(x, y);
+                x += sliceWidth;
+            }
+            c.lineTo(w, h/2);
+            c.stroke();
+        }
+
+        // LEDs
+        // Helper to find jack by data-node attribute now
+        const setLed = (nodeName, val) => {
+            const el = document.querySelector(`.jack[data-node="${nodeName}"] .jack-led`);
+            if(el) el.style.opacity = Math.min(1, val * 0.2); 
+        };
+
+        if(isPlaying) {
+            setLed('sqA', getAverageVolume(ana_sqA));
+            setLed('triA', getAverageVolume(ana_triA));
+            setLed('sqB', getAverageVolume(ana_sqB));
+            setLed('triB', getAverageVolume(ana_triB));
+            setLed('rungler', getAverageVolume(ana_rungler));
+            // Inputs can be visualized too if we added analyzers to them, 
+            // but for now only outputs visualize signal generation.
+        }
+    }
+
+    document.getElementById('start-btn').addEventListener('click', function() {
+        if (!isPlaying) {
+            initAudio().then(() => {
+                isPlaying = true;
+                this.textContent = "POWER OFF";
+                this.style.background = "#e74c3c";
+            });
+        } else {
+            ctx.suspend(); 
+            isPlaying = false;
+            cancelAnimationFrame(animationId);
+            this.textContent = "POWER ON";
+            this.style.background = "#333";
+        }
+    });
+
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
