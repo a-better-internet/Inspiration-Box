@@ -1,835 +1,1581 @@
 <!DOCTYPE html>
 <html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Peterlin Analog Chaos Synthesizer v5</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
-<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inspiration Box</title>
-    <style>
-        :root {
-            --bg-color: #f0f0f0;
-            --wood-light: #e6c288;
-            --wood-dark: #c19a6b;
-            --knob-color: #333;
-            --knob-indicator: #fff;
-            
-            /* Jack Colors */
-            --jack-red: #e74c3c;
-            --jack-orange: #e67e22;
-            --jack-blue: #3498db;
-            --jack-grey: #95a5a6;
-            --jack-white: #ecf0f1;
-            --jack-black: #2c3e50;
-            
-            --jack-highlight: #2ecc71; 
-            --te-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspiration Box</title>
+<style>
+    :root {
+        --bg-color: #ecebe8;
+        --wood-light: #e6c288;
+        --wood-dark: #c19a6b;
+        --ink: #222;
+        --accent: #f39c12;
 
-        body {
-            background-color: var(--bg-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            font-family: var(--te-font);
-            user-select: none;
-            overflow: hidden;
-        }
+        --jack-red: #e74c3c;
+        --jack-orange: #e67e22;
+        --jack-blue: #3498db;
+        --jack-grey: #95a5a6;
+        --jack-white: #ecf0f1;
+        --jack-purple: #9b59b6;
+        --jack-highlight: #2ecc71;
 
-        /* SVG Cable Layer */
-        #cable-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 9999; 
-        }
+        --console: #1c1c1e;
+        --console-2: #2a2a2d;
+        --console-line: #3a3a3e;
+        --console-text: #e8e8e8;
+        --console-dim: #9a9aa0;
+        --lcd-bg: #0f1a12;
+        --lcd-text: #8dff9e;
+        --te-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    }
 
-        .enclosure {
-            position: relative;
-            width: 500px;
-            height: 500px;
-            background: repeating-linear-gradient(
-                45deg,
-                var(--wood-light),
-                var(--wood-light) 10px,
-                var(--wood-dark) 10px,
-                var(--wood-dark) 20px
-            );
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            grid-template-rows: repeat(5, 1fr);
-            padding: 20px;
-            box-sizing: border-box;
-            z-index: 10;
-        }
+    * { box-sizing: border-box; }
 
-        /* Wood grain texture overlay */
-        .enclosure::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxmaWx0ZXIgaWQ9Im4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbik3IG9wYWNpdHk9IjAuMTUiLz48L3N2Zz4=');
-            opacity: 0.4;
-            pointer-events: none;
-            border-radius: 20px;
-        }
+    body {
+        background-color: var(--bg-color);
+        margin: 0;
+        font-family: var(--te-font);
+        color: var(--ink);
+        user-select: none;
+        -webkit-user-select: none;
+    }
 
-        /* KNOBS */
-        .knob-container {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
-        }
+    .app {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
 
-        .knob {
-            width: 60px;
-            height: 60px;
-            background: var(--knob-color);
-            border-radius: 50%;
-            position: relative;
-            cursor: ns-resize;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
-            transition: transform 0.1s;
-        }
+    .brand {
+        width: 100%;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        letter-spacing: 3px;
+        font-weight: 800;
+        font-size: 15px;
+    }
+    .brand small { font-weight: 500; letter-spacing: 1px; color: #777; font-size: 11px; }
 
-        .knob::after {
-            content: '';
-            position: absolute;
-            top: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 4px;
-            height: 20px;
-            background: var(--knob-indicator);
-            border-radius: 2px;
-        }
+    /* ---------- PANEL ---------- */
+    .stage { position: relative; }
 
-        /* JACKS */
-        .jack-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            z-index: 20;
-        }
+    .enclosure {
+        position: absolute;
+        top: 0; left: 0;
+        transform-origin: 0 0;
+        width: 768px;
+        padding: 18px 20px 14px;
+        background: repeating-linear-gradient(45deg,
+            var(--wood-light), var(--wood-light) 10px,
+            var(--wood-dark) 10px, var(--wood-dark) 20px);
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+    }
 
-        .jack {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 8px solid #333; 
-            background: #222;
-            box-shadow: inset 0 0 10px #000;
-            cursor: crosshair;
-            position: relative;
-            transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
-            z-index: 21; 
-        }
-        
-        .jack:hover { transform: scale(1.1); }
+    .col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        padding: 0 2px;
+    }
+    .col + .col { border-left: 1px dashed rgba(0,0,0,0.18); }
 
-        /* Strict Color Classes */
-        .jack.red { border-color: var(--jack-red); }
-        .jack.blue { border-color: var(--jack-blue); }
-        .jack.orange { border-color: var(--jack-orange); }
-        .jack.grey { border-color: var(--jack-grey); }
-        .jack.white { border-color: var(--jack-white); }
-        .jack.black { border-color: var(--jack-black); }
+    .col-title {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #fff;
+        background: rgba(30,30,30,0.85);
+        padding: 3px 8px;
+        border-radius: 3px;
+        margin-bottom: 8px;
+        white-space: nowrap;
+    }
 
-        /* LED Overlay */
-        .jack-led {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: white;
-            opacity: 0;
-            pointer-events: none;
-            box-shadow: 0 0 10px white;
-            transition: opacity 0.05s;
-        }
+    .cell {
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
 
-        .jack.valid-target {
-            border-color: var(--jack-highlight) !important;
-            box-shadow: 0 0 15px var(--jack-highlight), inset 0 0 10px #000;
-            transform: scale(1.15);
-        }
+    .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; z-index: 20; position: relative; }
 
-        /* LABELS */
-        .label {
-            position: absolute;
-            font-size: 10px;
-            font-weight: bold;
-            color: #333;
-            text-transform: uppercase;
-            pointer-events: none;
-            text-align: center;
-            background: rgba(255,255,255,0.7);
-            padding: 2px 4px;
-            border-radius: 4px;
-            white-space: nowrap;
-        }
+    .knob {
+        --deg: 135deg;
+        --rot: 0deg;
+        width: 54px;
+        height: 54px;
+        position: relative;
+        border-radius: 50%;
+        cursor: ns-resize;
+        touch-action: none;
+        outline: none;
+    }
+    .knob .ring {
+        position: absolute;
+        inset: -7px;
+        border-radius: 50%;
+        background: conic-gradient(from 225deg,
+            var(--accent) 0deg var(--deg),
+            rgba(0,0,0,0.22) var(--deg) 270deg,
+            transparent 270deg);
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+                mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+    }
+    .knob .cap {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 28%, #4a4a4a, #222 65%);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.15);
+        transform: rotate(var(--rot));
+    }
+    .knob .cap::after {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 17px;
+        background: #fff;
+        border-radius: 2px;
+    }
+    .knob.active .ring, .knob:focus-visible .ring { filter: brightness(1.15) saturate(1.3); }
+    .knob:focus-visible { box-shadow: 0 0 0 3px rgba(52,152,219,0.8); }
 
-        /* GRID POSITIONS */
-        .pos-0-0 { grid-column: 1; grid-row: 1; } 
-        .pos-0-1 { grid-column: 1; grid-row: 2; } 
-        .pos-0-2 { grid-column: 1; grid-row: 3; } 
-        .pos-0-3 { grid-column: 1; grid-row: 4; } 
-        .pos-0-4 { grid-column: 1; grid-row: 5; } 
-        
-        .pos-1-0 { grid-column: 2; grid-row: 1; } 
-        .pos-1-4 { grid-column: 2; grid-row: 5; } 
+    .klabel, .jlabel {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #222;
+        text-transform: uppercase;
+        text-align: center;
+        background: rgba(255,255,255,0.75);
+        padding: 2px 5px;
+        border-radius: 4px;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+    .jlabel { font-size: 8.5px; padding: 1px 3px; }
+    .normal {
+        font-size: 8px;
+        font-weight: 800;
+        color: rgba(0,0,0,0.7);
+        white-space: nowrap;
+        pointer-events: none;
+        margin-top: 1px;
+    }
+    .normal.broken { text-decoration: line-through; opacity: 0.5; }
 
-        .pos-2-1 { grid-column: 3; grid-row: 2; } 
-        .pos-2-2 { grid-column: 3; grid-row: 3; } 
-        .pos-2-3 { grid-column: 3; grid-row: 4; } 
+    /* rungler register */
+    .register { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .reg-leds {
+        display: grid;
+        grid-template-columns: repeat(4, 12px);
+        gap: 5px;
+        padding: 7px;
+        background: rgba(20,20,20,0.85);
+        border-radius: 6px;
+    }
+    .reg-led {
+        width: 12px; height: 12px; border-radius: 50%;
+        background: #3a1010;
+        transition: background 0.04s, box-shadow 0.04s;
+    }
+    .reg-led.on { background: #ff4b3a; box-shadow: 0 0 8px #ff4b3a; }
+    .reg-led.dac.on { background: #ffd23a; box-shadow: 0 0 8px #ffd23a; }
 
-        .pos-3-0 { grid-column: 4; grid-row: 1; } 
-        .pos-3-1 { grid-column: 4; grid-row: 2; } 
-        .pos-3-4 { grid-column: 4; grid-row: 5; } 
+    /* JACKS */
+    .jack-row {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 6px;
+        height: 74px;
+        padding-top: 6px;
+        width: 100%;
+    }
+    .jack-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 34px; position: relative; z-index: 30; }
 
-        .pos-4-0 { grid-column: 5; grid-row: 1; } 
-        .pos-4-1 { grid-column: 5; grid-row: 2; } 
-        .pos-4-2 { grid-column: 5; grid-row: 3; } 
-        .pos-4-3 { grid-column: 5; grid-row: 4; } 
-        .pos-4-4 { grid-column: 5; grid-row: 5; } 
+    .jack {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 6px solid #333;
+        background: #1a1a1a;
+        box-shadow: inset 0 0 8px #000, 0 2px 4px rgba(0,0,0,0.35);
+        cursor: crosshair;
+        position: relative;
+        touch-action: none;
+        transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .jack:hover { transform: scale(1.1); }
+    .jack.red { border-color: var(--jack-red); }
+    .jack.blue { border-color: var(--jack-blue); }
+    .jack.orange { border-color: var(--jack-orange); }
+    .jack.grey { border-color: var(--jack-grey); }
+    .jack.white { border-color: var(--jack-white); }
+    .jack.purple { border-color: var(--jack-purple); }
+    .jack.input::before {
+        content: '';
+        position: absolute;
+        inset: -10px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(52,152,219,0.7);
+        pointer-events: none;
+    }
+    .jack.plugged { background: radial-gradient(circle, #555 0 30%, #111 32%); }
 
-        #start-btn {
-            margin-top: 20px;
-            padding: 10px 30px;
-            background: #333;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            transition: background 0.2s;
-            z-index: 1000;
-        }
+    .jack-led {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: white;
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: 0 0 10px white;
+    }
 
-        #start-btn:hover { background: #555; }
+    .jack.valid-target {
+        border-color: var(--jack-highlight) !important;
+        box-shadow: 0 0 15px var(--jack-highlight), inset 0 0 8px #000;
+        transform: scale(1.15);
+    }
+    .jack.dim { opacity: 0.35; }
 
-        .scope-container {
-            margin-top: 10px;
-            width: 500px;
-            height: 60px;
-            background: #222;
-            border-radius: 4px;
-            overflow: hidden;
-            z-index: 1000;
-        }
-        canvas#scope { width: 100%; height: 100%; }
+    /* CABLES */
+    #cables {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+        z-index: 25;
+    }
+    .cable-shadow { fill: none; stroke: rgba(0,0,0,0.35); stroke-width: 7; stroke-linecap: round; }
+    .cable-main { fill: none; stroke-width: 4.5; stroke-linecap: round; }
+    .cable-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+    g.cable:hover .cable-main { stroke-width: 6.5; }
+    g.cable:hover .cable-shadow { stroke: rgba(231,76,60,0.55); stroke-width: 10; }
+    .enclosure.dragging .cable-hit { pointer-events: none; }
+    .drag-cable { fill: none; stroke-width: 4.5; stroke-linecap: round; opacity: 0.85; }
 
-    </style>
+    /* ---------- CONSOLE ---------- */
+    .console {
+        width: 100%;
+        max-width: 768px;
+        background: var(--console);
+        color: var(--console-text);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        font-size: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn, .console select, .console input[type=text] {
+        font-family: var(--te-font);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--console-text);
+        background: var(--console-2);
+        border: 1px solid var(--console-line);
+        border-radius: 6px;
+        height: 32px;
+        padding: 0 12px;
+    }
+    .btn { cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .btn:hover { background: #38383c; }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn:focus-visible, .console select:focus-visible, .console input:focus-visible { outline: 2px solid var(--jack-blue); outline-offset: 1px; }
+    .console select { text-transform: none; letter-spacing: 0; font-weight: 600; min-width: 0; flex: 1 1 160px; }
+    .console input[type=text] { text-transform: none; letter-spacing: 0; font-weight: 500; flex: 1 1 130px; min-width: 0; user-select: text; -webkit-user-select: text; }
+    .btn.icon { padding: 0 10px; }
+
+    .btn.power { min-width: 112px; }
+    .btn.power.on { background: #c0392b; border-color: #e74c3c; }
+
+    .lcd {
+        flex: 1 1 200px;
+        min-width: 0;
+        height: 52px;
+        background: var(--lcd-bg);
+        border: 1px solid #000;
+        border-radius: 6px;
+        box-shadow: inset 0 0 12px rgba(0,0,0,0.8);
+        font-family: var(--mono);
+        color: var(--lcd-text);
+        text-shadow: 0 0 6px rgba(141,255,158,0.5);
+        padding: 7px 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .lcd div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lcd-l1 { font-size: 11px; opacity: 0.75; letter-spacing: 1px; }
+    .lcd-l2 { font-size: 16px; font-weight: 700; }
+
+    .meters { flex: 1 1 220px; display: grid; grid-template-columns: 22px 1fr; gap: 4px 6px; align-items: center; font-size: 9px; font-weight: 700; color: var(--console-dim); }
+    .bar { height: 8px; background: #111; border-radius: 2px; position: relative; overflow: hidden; }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+        background: linear-gradient(90deg, #2ecc71 0%, #2ecc71 70%, #f1c40f 85%, #e67e22 100%); }
+    .bar.gr .fill { left: auto; right: 0; background: #e67e22; }
+    .meter-info { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; font-family: var(--mono); font-size: 10px; color: var(--console-dim); }
+    .meter-info .tag { padding: 1px 5px; border-radius: 3px; border: 1px solid var(--console-line); }
+    .tag.lit { background: #e67e22; color: #000; border-color: #e67e22; }
+    .tag.ok { color: #2ecc71; border-color: #2c5e3d; }
+    .tag.bad { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+
+    #scope { width: 100%; height: 70px; display: block; background: #111; border-radius: 6px; }
+
+    .section-label { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--console-dim); min-width: 60px; }
+
+    .btn.rec { display: inline-flex; align-items: center; gap: 7px; }
+    .btn.rec .dot { width: 10px; height: 10px; border-radius: 50%; background: #e74c3c; }
+    .btn.rec.on { background: #e74c3c; border-color: #ff6b5b; }
+    .btn.rec.on .dot { background: #fff; animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    #recTime { font-family: var(--mono); font-size: 15px; font-weight: 700; min-width: 72px; }
+    .fmt { color: var(--console-dim); font-family: var(--mono); font-size: 10px; }
+
+    #takes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    #takes:empty { display: none; }
+    .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--console-2); border: 1px solid var(--console-line); border-radius: 8px; padding: 6px 8px; }
+    .take .meta { font-family: var(--mono); font-size: 10.5px; color: var(--console-dim); flex: 1 1 220px; min-width: 0; }
+    .take .meta b { color: var(--console-text); font-family: var(--te-font); font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .take audio { height: 30px; flex: 1 1 200px; min-width: 0; }
+    .take a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+
+    #status { min-height: 14px; font-size: 11px; color: #f1c40f; font-family: var(--mono); }
+
+    .hint { font-size: 11px; color: #666; text-align: center; line-height: 1.6; max-width: 768px; }
+    .hint b { color: #333; }
+
+    @media (max-width: 560px) {
+        .btn.power { min-width: 0; flex: 1 1 100%; }
+    }
+</style>
 </head>
 <body>
+<main class="app">
+    <header class="brand">INSPIRATION BOX <small>analog-style chaos synthesizer</small></header>
 
-    <div class="enclosure">
-        <div class="jack-container pos-0-0"><div class="jack blue" data-node="pitchA" title="Pitch A CV In"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-0-1"><div class="jack red" data-node="sqA" title="Square A Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-0-2"><div class="jack orange" data-node="triA" title="Triangle A Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-0-3"><div class="jack white" data-node="main" title="Main Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-0-4"><div class="jack black" title="Ground"></div></div>
-
-        <div class="knob-container pos-1-0">
-            <div class="knob" data-param="pitchA" data-min="5" data-max="2000" data-scale="log"></div>
-            <div class="label" style="top: -15px;">PITCH A</div>
+    <div class="stage" id="stage">
+        <div class="enclosure" id="enclosure">
+            <svg id="cables" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div class="knob-container pos-1-4">
-            <div class="knob" data-param="pitchB" data-min="5" data-max="6000" data-scale="log"></div>
-            <div class="label" style="bottom: -15px;">PITCH B</div>
-        </div>
-
-        <div class="knob-container pos-2-1">
-            <div class="knob" data-param="runglerToA" data-min="0" data-max="1000"></div>
-            <div class="label" style="top: -15px;">RUNGLER->A</div>
-        </div>
-        <div class="knob-container pos-2-2">
-            <div class="knob" data-param="runglerToCutoff" data-min="0" data-max="2000"></div>
-            <div class="label" style="bottom: -20px; z-index:20;">RUNGLER->FILT</div>
-        </div>
-        <div class="knob-container pos-2-3">
-            <div class="knob" data-param="aToCutoff" data-min="0" data-max="2000"></div>
-            <div class="label" style="bottom: -15px;">OSC A->FILT</div>
-        </div>
-
-        <div class="knob-container pos-3-0">
-            <div class="knob" data-param="cutoff" data-min="20" data-max="10000" data-scale="log"></div>
-            <div class="label" style="top: -15px;">CUTOFF</div>
-        </div>
-        <div class="knob-container pos-3-1">
-            <div class="knob" data-param="runglerToB" data-min="0" data-max="1000"></div>
-            <div class="label" style="top: -15px;">RUNGLER->B</div>
-        </div>
-        <div class="knob-container pos-3-4">
-            <div class="knob" data-param="res" data-min="0" data-max="20"></div>
-            <div class="label" style="bottom: -15px;">RES</div>
-        </div>
-
-        <div class="jack-container pos-4-0"><div class="jack blue" data-node="cutoff" title="Cutoff CV In"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-4-1"><div class="jack red" data-node="sqB" title="Square B Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-4-2"><div class="jack orange" data-node="triB" title="Triangle B Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-4-3"><div class="jack grey" data-node="rungler" title="Rungler CV Out"><div class="jack-led"></div></div></div>
-        <div class="jack-container pos-4-4"><div class="jack blue" data-node="pitchB" title="Pitch B CV In"><div class="jack-led"></div></div></div>
     </div>
 
-    <div class="scope-container">
+    <section class="console">
+        <div class="row">
+            <button id="power" class="btn power">Power On</button>
+            <div class="lcd" aria-live="polite">
+                <div class="lcd-l1" id="lcd1">INSPIRATION BOX</div>
+                <div class="lcd-l2" id="lcd2">press power</div>
+            </div>
+            <div class="meters" aria-label="Output meters">
+                <span>L</span><div class="bar"><div class="fill" id="mL"></div></div>
+                <span>R</span><div class="bar"><div class="fill" id="mR"></div></div>
+                <span>GR</span><div class="bar gr"><div class="fill" id="mGR"></div></div>
+                <div class="meter-info">
+                    <span id="peakTxt">PEAK −∞</span>
+                    <span class="tag" id="limTag">LIMIT</span>
+                    <span class="tag ok" id="overTag">0 OVERS</span>
+                </div>
+            </div>
+        </div>
+
         <canvas id="scope"></canvas>
-    </div>
 
-    <button id="start-btn">Power On</button>
-    <svg id="cable-canvas"></svg>
+        <div class="row">
+            <span class="section-label">PRESET</span>
+            <button class="btn icon" id="prevP" title="Previous preset" aria-label="Previous preset">◀</button>
+            <select id="presetSel" aria-label="Preset"></select>
+            <button class="btn icon" id="nextP" title="Next preset" aria-label="Next preset">▶</button>
+            <button class="btn" id="randP" title="Randomize knobs and patch">Random</button>
+        </div>
+        <div class="row">
+            <span class="section-label">SAVE AS</span>
+            <input type="text" id="presetName" maxlength="40" placeholder="Preset name" aria-label="Preset name">
+            <button class="btn" id="saveP">Save</button>
+            <button class="btn" id="delP">Delete</button>
+            <button class="btn" id="exportP" title="Download your presets as JSON">Export</button>
+            <button class="btn" id="importP" title="Load presets from a JSON file">Import</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="row">
+            <span class="section-label">RECORD</span>
+            <button id="recBtn" class="btn rec" disabled><span class="dot"></span><span id="recLabel">Record</span></button>
+            <span id="recTime">00:00.0</span>
+            <span class="fmt">WAV · 24-bit PCM · stereo · <span id="srTxt">— kHz</span></span>
+        </div>
+        <ol id="takes"></ol>
+        <div id="status" role="status"></div>
+    </section>
 
-<script id="rungler-processor-code" type="javascript/worker">
-class RunglerProcessor extends AudioWorkletProcessor {
-    constructor() {
-        super();
-        this.shiftRegister = 0; // 8 bit shift register
-        this.lastClock = 0; // To detect edges on Input 0 (Osc A)
-    }
+    <p class="hint">
+        <b>Patch:</b> drag from an output to a <b>blue</b> input (or the reverse). Inputs marked ◂ are normalled until patched.
+        Click a cable to remove it · scroll on a cable to set its level (dashed = inverted) · double-click a jack to clear it.<br>
+        <b>Knobs:</b> drag up/down or scroll · hold <b>Shift</b> for fine · double-click to reset · arrow keys when focused.
+    </p>
+</main>
 
-    process(inputs, outputs, parameters) {
-        // Inputs[0] = Clock (Osc A Square)
-        // Inputs[1] = Data (Osc B Square)
-        // Outputs[0] = Rungler CV (3-bit DAC)
-        
-        const inputClock = inputs[0];
-        const inputData = inputs[1];
-        const output = outputs[0];
+<!-- ===================================================================== -->
+<!-- DSP ENGINE (AudioWorklet). Everything audio runs here, sample-accurate -->
+<!-- ===================================================================== -->
+<script id="engine-code" type="text/plain">
+const IDS = ['pitchA','runA','fmA','pitchB','runB','fmB','chaos','pwm','cutoff','res','mode','runF','modF','drive','echoTime','echoAmt','level'];
+const IX = {}; IDS.forEach((id, i) => { IX[id] = i; });
+const N_SRC = 7;  // triA sqA triB sqB pwm run filt
+const N_IN = 6;   // pitchA pitchB clk cut fin out
 
-        // If no inputs, be silent
-        if (!inputClock || !inputClock[0]) return true;
+// Rational tanh approximation: smooth, odd, exactly ±1 beyond |x| >= 3.
+function sat(x) {
+    if (x >= 3) return 1;
+    if (x <= -3) return -1;
+    const x2 = x * x;
+    return x * (27 + x2) / (27 + 9 * x2);
+}
 
-        const clockChannel = inputClock[0];
-        // If Data input is not connected, default to 0
-        const dataChannel = (inputData && inputData[0]) ? inputData[0] : new Float32Array(clockChannel.length);
-        const outputChannel = output[0];
-
-        for (let i = 0; i < clockChannel.length; i++) {
-            const clockSample = clockChannel[i];
-            const dataSample = dataChannel[i];
-
-            // Rising Edge Detection on Clock (Osc A)
-            if (this.lastClock <= 0 && clockSample > 0) {
-                // Determine new bit
-                // Logic: (Last Bit of ShiftReg) XOR (Osc B Comparator)
-                const bit0 = this.shiftRegister & 1;
-                const oscBComp = dataSample > 0 ? 1 : 0;
-                
-                const newBit = bit0 ^ oscBComp;
-                
-                // Shift and insert
-                this.shiftRegister = (this.shiftRegister >> 1) | (newBit << 7);
-            }
-            this.lastClock = clockSample;
-
-            // 3-bit DAC Output (Bits 0, 1, 2)
-            // Normalized to 0.0 - 1.0 range
-            const dac = (this.shiftRegister & 0x07) / 7.0;
-            
-            outputChannel[i] = dac; 
-        }
-
-        return true;
+function conv(id, v) {
+    switch (id) {
+        case 'pitchA': case 'pitchB': case 'cutoff': return Math.log2(Math.max(1e-3, v));
+        case 'drive': return Math.pow(10, v / 20);
+        case 'level': return v <= -39.95 ? 0 : Math.pow(10, v / 20);
+        default: return v;
     }
 }
-registerProcessor('rungler-processor', RunglerProcessor);
+
+// Comparator with 2-point polyBLEP correction. Output is delayed by one sample
+// so the sample *before* each edge can be corrected too. `s` is the raw logic state.
+class Comparator {
+    constructor() { this.s = -1; this.d = -1; this.pend = -1; }
+    step(d) {
+        const s = d >= 0 ? 1 : -1;
+        let cur = s;
+        if (s !== this.s) {
+            const h = s - this.s;
+            const den = this.d - d;
+            let t = den !== 0 ? this.d / den : 0.5;   // crossing position between previous and current sample
+            if (t < 0) t = 0; else if (t > 1) t = 1;
+            const a = 1 - t;                          // how far the current sample is past the edge
+            this.pend += 0.5 * h * a * a;
+            cur -= 0.5 * h * (1 - a) * (1 - a);
+        }
+        const out = this.pend;
+        this.pend = cur; this.s = s; this.d = d;
+        return out;
+    }
+}
+
+class InspirationEngine extends AudioWorkletProcessor {
+    constructor(options) {
+        super();
+        const sr = sampleRate;
+        this.sr = sr; this.inv = 1 / sr;
+        this.tgt = new Float64Array(IDS.length);
+        this.cur = new Float64Array(IDS.length);
+        const o = (options && options.processorOptions) || {};
+        // safe defaults in case nothing is sent
+        const defaults = { pitchA: 180, runA: 0.6, fmA: 0, pitchB: 6, runB: 0.2, fmB: 0, chaos: 0.5, pwm: 0.25,
+            cutoff: 1200, res: 0.45, mode: 0, runF: 1.5, modF: 0, drive: 3, echoTime: 0.3, echoAmt: 0.2, level: -6 };
+        for (const id in defaults) this.setParam(id, defaults[id]);
+        if (o.params) for (const id in o.params) this.setParam(id, o.params[id]);
+        this.cur.set(this.tgt);
+
+        this.sm = 1 - Math.exp(-1 / (0.02 * sr));       // 20 ms knob smoothing
+        this.smTime = 1 - Math.exp(-1 / (0.25 * sr));   // tape-style echo time glide
+
+        // signal buses
+        this.src = new Float64Array(N_SRC);
+        this.inp = new Float64Array(N_IN);
+        this.patched = new Uint8Array(N_IN);
+        this.nC = 0;
+        this.cF = new Int32Array(32); this.cT = new Int32Array(32);
+        this.cAmt = new Float64Array(32); this.cCur = new Float64Array(32);
+        this.cKeys = [];
+        if (o.cables) this.setCables(o.cables);
+
+        // oscillators
+        this.phA = 0; this.phB = 0.37; this.triA = 0; this.triB = 0;
+        this.cmpA = new Comparator(); this.cmpB = new Comparator(); this.cmpP = new Comparator();
+
+        // rungler
+        this.reg = 0xB2; this.clkHigh = false; this.rng = 0x9E3779B9 >>> 0;
+        this.runT = ((this.reg >> 5) & 7) / 7; this.runS = this.runT;
+        this.runSlew = 1 - Math.exp(-1 / (0.0004 * sr));
+
+        // filter
+        this.ic1 = 0; this.ic2 = 0; this.filt = 0;
+
+        // output DC blocker
+        this.dcX = 0; this.dcY = 0; this.dcR = 1 - 2 * Math.PI * 8 / sr;
+
+        // ping-pong echo
+        this.eSize = Math.ceil(sr * 1.5) + 4;
+        this.eL = new Float32Array(this.eSize); this.eR = new Float32Array(this.eSize);
+        this.eW = 0; this.eTime = this.cur[IX.echoTime];
+        this.fbL = 0; this.fbR = 0; this.fbC = 1 - Math.exp(-2 * Math.PI * 4500 / sr);
+
+        // lookahead brick-wall limiter, ceiling -1 dBFS
+        this.ceil = Math.pow(10, -1 / 20);
+        this.LA = Math.max(8, Math.round(0.0015 * sr));
+        this.reqBuf = new Float64Array(this.LA).fill(1);
+        this.boxBuf = new Float64Array(this.LA).fill(1);
+        this.dlL = new Float64Array(this.LA); this.dlR = new Float64Array(this.LA);
+        this.lIdx = 0; this.hr = 1; this.relC = 1 - Math.exp(-1 / (0.15 * sr));
+
+        // metering
+        this.mInterval = Math.round(sr / 30); this.mCount = 0;
+        this.srcAcc = new Float64Array(N_SRC); this.inpPk = new Float64Array(N_IN);
+        this.pkL = 0; this.pkR = 0; this.prePk = 0; this.minG = 1; this.overs = 0;
+
+        // recording
+        this.rec = false; this.recSize = 16384; this.rL = null; this.rR = null; this.rPos = 0;
+
+        this.port.onmessage = (e) => this.onMsg(e.data);
+    }
+
+    setParam(id, v) {
+        const i = IX[id];
+        if (i === undefined || typeof v !== 'number' || !isFinite(v)) return;
+        this.tgt[i] = conv(id, v);
+    }
+
+    setCables(list) {
+        const old = {};
+        for (let c = 0; c < this.nC; c++) old[this.cKeys[c]] = this.cCur[c];
+        const n = Math.min(32, list.length);
+        this.patched.fill(0); this.cKeys = [];
+        let k = 0;
+        for (let c = 0; c < n; c++) {
+            const f = list[c].from | 0, t = list[c].to | 0, a = +list[c].amt;
+            if (f < 0 || f >= N_SRC || t < 0 || t >= N_IN || !isFinite(a)) continue;
+            const key = f + ':' + t;
+            this.cF[k] = f; this.cT[k] = t; this.cAmt[k] = a;
+            this.cCur[k] = key in old ? old[key] : a;
+            this.cKeys.push(key); this.patched[t] = 1; k++;
+        }
+        this.nC = k;
+    }
+
+    onMsg(d) {
+        if (!d) return;
+        if (d.t === 'param') this.setParam(d.id, d.v);
+        else if (d.t === 'params') { for (const id in d.values) this.setParam(id, d.values[id]); }
+        else if (d.t === 'cables') this.setCables(d.list || []);
+        else if (d.t === 'rec') {
+            if (d.on && !this.rec) {
+                this.rec = true; this.rPos = 0;
+                this.rL = new Float32Array(this.recSize); this.rR = new Float32Array(this.recSize);
+            } else if (!d.on && this.rec) {
+                this.flushRec(); this.rec = false;
+                this.port.postMessage({ t: 'recEnd' });
+            }
+        }
+    }
+
+    flushRec() {
+        if (this.rPos === 0) return;
+        const L = this.rPos === this.recSize ? this.rL : this.rL.slice(0, this.rPos);
+        const R = this.rPos === this.recSize ? this.rR : this.rR.slice(0, this.rPos);
+        this.port.postMessage({ t: 'rc', L, R }, [L.buffer, R.buffer]);
+        this.rL = new Float32Array(this.recSize); this.rR = new Float32Array(this.recSize); this.rPos = 0;
+    }
+
+    rand() {
+        let x = this.rng;
+        x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+        this.rng = x;
+        return x / 4294967296;
+    }
+
+    tick(chaos) {
+        const last = (this.reg >> 7) & 1;
+        const data = this.cmpA.s > 0 ? 1 : 0;
+        // CHAOS: probability the new bit is (data XOR recycled bit); otherwise the
+        // recycled bit loops unchanged and the 8-step pattern locks.
+        const nb = this.rand() < chaos ? (data ^ last) : last;
+        this.reg = ((this.reg << 1) | nb) & 255;
+        this.runT = ((this.reg >> 5) & 7) / 7;   // 3-bit DAC from the oldest bits
+    }
+
+    resetState() {
+        this.ic1 = 0; this.ic2 = 0; this.fbL = 0; this.fbR = 0; this.dcX = 0; this.dcY = 0;
+        this.eL.fill(0); this.eR.fill(0); this.triA = 0; this.triB = 0; this.filt = 0;
+        this.src.fill(0);
+    }
+
+    process(inputs, outputs) {
+        const out = outputs[0];
+        if (!out || !out[0]) return true;
+        const L = out[0], R = out.length > 1 ? out[1] : null;
+        const N = L.length;
+
+        const tgt = this.tgt, cur = this.cur, sm = this.sm, NP = tgt.length;
+        const src = this.src, inp = this.inp, patched = this.patched;
+        const nC = this.nC, cF = this.cF, cT = this.cT, cAmt = this.cAmt, cCur = this.cCur;
+        const sr = this.sr, inv = this.inv, nyq = sr * 0.45;
+        const C = this.ceil, LA = this.LA, reqBuf = this.reqBuf, boxBuf = this.boxBuf;
+        const dlL = this.dlL, dlR = this.dlR, eLb = this.eL, eRb = this.eR, eSize = this.eSize;
+
+        // exact recompute of the limiter box sum once per block (no float drift)
+        let boxSum = 0; for (let j = 0; j < LA; j++) boxSum += boxBuf[j];
+
+        for (let i = 0; i < N; i++) {
+            for (let k = 0; k < NP; k++) cur[k] += (tgt[k] - cur[k]) * sm;
+
+            // --- patch matrix (sources are from the previous sample: allows feedback patches)
+            for (let k = 0; k < N_IN; k++) inp[k] = 0;
+            for (let c = 0; c < nC; c++) {
+                cCur[c] += (cAmt[c] - cCur[c]) * sm;
+                inp[cT[c]] += cCur[c] * src[cF[c]];
+            }
+
+            const rb = this.runS * 2 - 1;   // rungler, bipolar
+
+            // --- oscillator A (exponential FM: rungler, cross-mod from B, CV 2 oct/unit)
+            let fA = Math.pow(2, cur[0] + cur[1] * rb + cur[2] * this.triB + inp[0] * 2);
+            if (!(fA < nyq)) fA = fA > 0 ? nyq : 0;
+            let ph = this.phA + fA * inv; if (ph >= 1) ph -= Math.floor(ph); this.phA = ph;
+            const triA = ph < 0.5 ? 4 * ph - 1 : 3 - 4 * ph;
+
+            // --- oscillator B
+            let fB = Math.pow(2, cur[3] + cur[4] * rb + cur[5] * triA + inp[1] * 2);
+            if (!(fB < nyq)) fB = fB > 0 ? nyq : 0;
+            ph = this.phB + fB * inv; if (ph >= 1) ph -= Math.floor(ph); this.phB = ph;
+            const triB = ph < 0.5 ? 4 * ph - 1 : 3 - 4 * ph;
+            this.triA = triA; this.triB = triB;
+
+            // --- comparators (band-limited squares, rungler-driven PWM, A-vs-B PWM)
+            const thr = cur[7] * rb;
+            const sqA = this.cmpA.step(triA - thr);
+            const sqB = this.cmpB.step(triB + thr);
+            const pwm = this.cmpP.step(triA - triB);
+
+            // --- rungler: clock normalled to square B, Schmitt-triggered
+            const clk = patched[2] ? inp[2] : this.cmpB.s;
+            if (!this.clkHigh) { if (clk > 0.1) { this.clkHigh = true; this.tick(cur[6]); } }
+            else if (clk < -0.1) this.clkHigh = false;
+            this.runS += (this.runT - this.runS) * this.runSlew;
+
+            // --- filter: TPT state-variable, exponential cutoff (CV 3 oct/unit)
+            let fc = Math.pow(2, cur[8] + cur[11] * rb + cur[12] * triA + inp[3] * 3);
+            if (!(fc > 8)) fc = 8; else if (fc > nyq) fc = nyq;
+            const g = Math.tan(Math.PI * fc * inv);
+            const kq = 2 - 1.96 * cur[9];
+            const a1 = 1 / (1 + g * (g + kq)), a2 = g * a1, a3 = g * a2;
+            const drv = cur[13];
+            const x = sat((patched[4] ? inp[4] : pwm) * drv) / sat(drv);   // level-normalized drive
+            const v3 = x - this.ic2;
+            const v1 = a1 * this.ic1 + a2 * v3;
+            const v2 = this.ic2 + a2 * this.ic1 + a3 * v3;
+            this.ic1 = 3 * sat((2 * v1 - this.ic1) / 3);   // saturating integrators: resonance stays bounded
+            this.ic2 = 3 * sat((2 * v2 - this.ic2) / 3);
+            const hp = x - kq * v1 - v2;
+            const m = cur[10];
+            let y = m < 0.5 ? v2 + (v1 - v2) * (m * 2) : v1 + (hp - v1) * (m * 2 - 1);
+            const q = 1 / kq;
+            if (q > 1) y /= Math.sqrt(q);                  // resonance gain compensation
+
+            src[0] = triA; src[1] = sqA; src[2] = triB; src[3] = sqB; src[4] = pwm; src[5] = rb; src[6] = y;
+
+            // --- output stage
+            let o = (patched[5] ? inp[5] : y) * cur[16];
+            const dc = o - this.dcX + this.dcR * this.dcY; this.dcX = o; this.dcY = dc; o = dc;
+
+            // ping-pong echo, saturating + darkened feedback, gliding delay time
+            this.eTime += (cur[14] - this.eTime) * this.smTime;
+            let dS = this.eTime * sr; if (dS < 1) dS = 1; else if (dS > eSize - 3) dS = eSize - 3;
+            let rp = this.eW - dS; if (rp < 0) rp += eSize;
+            const i0 = rp | 0, fr = rp - i0, i1 = i0 + 1 >= eSize ? 0 : i0 + 1;
+            const eL = eLb[i0] + (eLb[i1] - eLb[i0]) * fr;
+            const eR = eRb[i0] + (eRb[i1] - eRb[i0]) * fr;
+            this.fbL += (eL - this.fbL) * this.fbC; this.fbR += (eR - this.fbR) * this.fbC;
+            const amt = cur[15], fb = amt * 0.72, mix = amt * 0.65, dry = 1 - amt * 0.25;
+            eLb[this.eW] = sat(o * 0.8 + fb * this.fbR);
+            eRb[this.eW] = sat(fb * this.fbL);
+            if (++this.eW >= eSize) this.eW = 0;
+            const l = o * dry + mix * eL, r = o * dry + mix * eR;
+
+            // --- lookahead limiter: hold-min over window, then box-average over window.
+            // Guarantees gain <= ceiling/peak at every sample, without hard clipping.
+            const idx = this.lIdx;
+            const pk = Math.max(Math.abs(l), Math.abs(r));
+            if (pk > this.prePk) this.prePk = pk;
+            reqBuf[idx] = pk > C ? C / pk : 1;
+            let h = 1; for (let j = 0; j < LA; j++) { const v = reqBuf[j]; if (v < h) h = v; }
+            let hr = this.hr; if (h < hr) hr = h; else hr += (h - hr) * this.relC; this.hr = hr;
+            boxSum += hr - boxBuf[idx]; boxBuf[idx] = hr;
+            const gl = boxSum / LA;
+            if (gl < this.minG) this.minG = gl;
+            dlL[idx] = l; dlR[idx] = r;
+            const di = idx + 1 >= LA ? 0 : idx + 1;
+            let ol = dlL[di] * gl, or = dlR[di] * gl;
+            this.lIdx = di;
+
+            // final safety (never expected to engage; counted as "overs" if it does). NaN -> 0.
+            if (!(ol <= C)) { if (ol > C + 1e-9) this.overs++; ol = ol > C ? C : 0; }
+            if (!(ol >= -C)) { if (ol < -C - 1e-9) this.overs++; ol = ol < -C ? -C : 0; }
+            if (!(or <= C)) { if (or > C + 1e-9) this.overs++; or = or > C ? C : 0; }
+            if (!(or >= -C)) { if (or < -C - 1e-9) this.overs++; or = or < -C ? -C : 0; }
+
+            L[i] = ol; if (R) R[i] = or;
+
+            // meters
+            const al = ol < 0 ? -ol : ol, ar = or < 0 ? -or : or;
+            if (al > this.pkL) this.pkL = al;
+            if (ar > this.pkR) this.pkR = ar;
+            for (let k = 0; k < N_SRC; k++) this.srcAcc[k] += src[k];
+            for (let k = 0; k < N_IN; k++) { const a = inp[k] < 0 ? -inp[k] : inp[k]; if (a > this.inpPk[k]) this.inpPk[k] = a; }
+
+            if (this.rec) {
+                this.rL[this.rPos] = ol; this.rR[this.rPos] = or;
+                if (++this.rPos === this.recSize) this.flushRec();
+            }
+
+            if (++this.mCount >= this.mInterval) this.postMeter();
+        }
+
+        if (!isFinite(this.ic1) || !isFinite(this.ic2) || !isFinite(this.fbL) || !isFinite(this.fbR) ||
+            !isFinite(this.dcY) || !isFinite(this.phA) || !isFinite(this.phB)) {
+            this.resetState(); if (!isFinite(this.phA)) this.phA = 0; if (!isFinite(this.phB)) this.phB = 0;
+        }
+        return true;
+    }
+
+    postMeter() {
+        const n = this.mCount, srcM = new Array(N_SRC);
+        for (let k = 0; k < N_SRC; k++) { srcM[k] = this.srcAcc[k] / n; this.srcAcc[k] = 0; }
+        this.port.postMessage({ t: 'm', pl: this.pkL, pr: this.pkR, pre: this.prePk, gr: this.minG,
+            overs: this.overs, reg: this.reg, src: srcM, inp: Array.from(this.inpPk) });
+        this.inpPk.fill(0); this.mCount = 0; this.pkL = 0; this.pkR = 0; this.prePk = 0; this.minG = 1;
+    }
+}
+registerProcessor('inspiration-engine', InspirationEngine);
 </script>
 
-<script>
-    // --- Configuration ---
-    const JACK_COLORS = {
-        'red': '#e74c3c',
-        'orange': '#e67e22',
-        'blue': '#3498db',
-        'grey': '#95a5a6',
-        'white': '#ecf0f1',
-        'black': '#2c3e50'
-    };
+<!-- ===================================================================== -->
+<!-- SHARED DEFINITIONS (no DOM): controls, jacks, presets, WAV encoder      -->
+<!-- ===================================================================== -->
+<script id="defs">
+const KNOBS = [
+    { id: 'pitchA',   label: 'Pitch A',    min: 0.2,  max: 2500,  scale: 'log', unit: 'Hz',  def: 180 },
+    { id: 'runA',     label: 'Run → A',    min: 0,    max: 3,     unit: 'oct', def: 0.6 },
+    { id: 'fmA',      label: 'B → A FM',   min: 0,    max: 2,     unit: 'oct', def: 0 },
+    { id: 'pitchB',   label: 'Pitch B',    min: 0.2,  max: 5000,  scale: 'log', unit: 'Hz',  def: 6 },
+    { id: 'runB',     label: 'Run → B',    min: 0,    max: 3,     unit: 'oct', def: 0.2 },
+    { id: 'fmB',      label: 'A → B FM',   min: 0,    max: 2,     unit: 'oct', def: 0 },
+    { id: 'chaos',    label: 'Chaos',      min: 0,    max: 1,     unit: '%',   def: 0.5 },
+    { id: 'pwm',      label: 'Run → PWM',  min: 0,    max: 0.9,   unit: '%',   def: 0.25 },
+    { id: 'cutoff',   label: 'Cutoff',     min: 20,   max: 18000, scale: 'log', unit: 'Hz',  def: 1200 },
+    { id: 'res',      label: 'Resonance',  min: 0,    max: 1,     unit: '%',   def: 0.45 },
+    { id: 'mode',     label: 'LP · BP · HP', min: 0,  max: 1,     unit: 'mode', def: 0 },
+    { id: 'runF',     label: 'Run → Filt', min: 0,    max: 5,     unit: 'oct', def: 1.5 },
+    { id: 'modF',     label: 'A → Filt',   min: 0,    max: 5,     unit: 'oct', def: 0 },
+    { id: 'drive',    label: 'Drive',      min: 0,    max: 24,    unit: 'dB',  def: 3 },
+    { id: 'echoTime', label: 'Echo Time',  min: 0.02, max: 1.2,   scale: 'log', unit: 's',   def: 0.3 },
+    { id: 'echoAmt',  label: 'Echo',       min: 0,    max: 1,     unit: '%',   def: 0.2 },
+    { id: 'level',    label: 'Level',      min: -40,  max: 6,     unit: 'dB',  def: -6 },
+];
+const KNOB_MAP = {};
+KNOBS.forEach(k => { KNOB_MAP[k.id] = k; });
 
-    // --- Audio Context and Nodes ---
-    let ctx;
-    let oscA, oscB, filter;
-    let gainA, gainB, gainMain;
-    let runglerNode; // Now an AudioWorkletNode
-    let analyzer;
-    let mainVolume;
-    
-    // Gain Nodes for internal modulation routing
-    let g_runglerToA, g_runglerToB, g_runglerToCutoff, g_aToCutoff;
-    
-    // Nodes for patch bay (ALL GainNodes for unrestricted patching)
-    // We store these in a map to look them up via 'data-node' attributes
-    let nodes = {}; 
-    
-    // LED Analyzers
-    let ana_sqA, ana_sqB, ana_triA, ana_triB, ana_rungler;
+// idx = engine bus index. Outputs: src bus. Inputs: input bus.
+const JACKS = {
+    pitchA: { dir: 'in',  idx: 0, label: 'A CV',    color: 'blue',   title: 'Osc A pitch CV in (2 oct/unit)' },
+    triA:   { dir: 'out', idx: 0, label: 'Tri A',   color: 'orange', title: 'Osc A triangle out' },
+    sqA:    { dir: 'out', idx: 1, label: 'Sqr A',   color: 'red',    title: 'Osc A square out (rungler data)' },
+    pitchB: { dir: 'in',  idx: 1, label: 'B CV',    color: 'blue',   title: 'Osc B pitch CV in (2 oct/unit)' },
+    triB:   { dir: 'out', idx: 2, label: 'Tri B',   color: 'orange', title: 'Osc B triangle out' },
+    sqB:    { dir: 'out', idx: 3, label: 'Sqr B',   color: 'red',    title: 'Osc B square out' },
+    clk:    { dir: 'in',  idx: 2, label: 'Clock',   color: 'blue',   title: 'Rungler clock in', normal: 'Sqr B' },
+    run:    { dir: 'out', idx: 5, label: 'Rung',    color: 'grey',   title: 'Rungler stepped CV out' },
+    pwm:    { dir: 'out', idx: 4, label: 'PWM',     color: 'purple', title: 'A-vs-B comparator out' },
+    cut:    { dir: 'in',  idx: 3, label: 'Filt CV', color: 'blue',   title: 'Filter cutoff CV in (3 oct/unit)' },
+    fin:    { dir: 'in',  idx: 4, label: 'Filt In', color: 'blue',   title: 'Filter audio in', normal: 'PWM' },
+    filt:   { dir: 'out', idx: 6, label: 'Filt',    color: 'white',  title: 'Filter out' },
+    out:    { dir: 'in',  idx: 5, label: 'Out',     color: 'blue',   title: 'Main output in', normal: 'Filt' },
+};
+const JACK_COLORS = { red: '#e74c3c', orange: '#e67e22', blue: '#3498db', grey: '#95a5a6', white: '#ecf0f1', purple: '#9b59b6' };
 
-    let isPlaying = false;
-    let animationId;
+const LAYOUT = [
+    { title: 'OSC A',      cells: ['pitchA', 'runA', 'fmA'],       jacks: ['pitchA', 'triA', 'sqA'] },
+    { title: 'OSC B',      cells: ['pitchB', 'runB', 'fmB'],       jacks: ['pitchB', 'triB', 'sqB'] },
+    { title: 'RUNGLER',    cells: ['chaos', 'pwm', '@register'],   jacks: ['clk', 'run', 'pwm'] },
+    { title: 'FILTER',     cells: ['cutoff', 'res', 'mode'],       jacks: ['cut', 'fin'] },
+    { title: 'FILTER MOD', cells: ['runF', 'modF', 'drive'],       jacks: ['filt'] },
+    { title: 'OUTPUT',     cells: ['echoTime', 'echoAmt', 'level'], jacks: ['out'] },
+];
 
-    const UI = {
-        knobs: document.querySelectorAll('.knob'),
-        jacks: document.querySelectorAll('.jack'),
-        canvas: document.getElementById('cable-canvas'),
-        scope: document.getElementById('scope'),
-        scopeCtx: document.getElementById('scope').getContext('2d'),
-        cables: [],
-        activeCable: null
-    };
+function knobValue(spec, n) {
+    return spec.scale === 'log' ? spec.min * Math.pow(spec.max / spec.min, n) : spec.min + n * (spec.max - spec.min);
+}
+function knobNorm(spec, v) {
+    const n = spec.scale === 'log' ? Math.log(v / spec.min) / Math.log(spec.max / spec.min) : (v - spec.min) / (spec.max - spec.min);
+    return Math.min(1, Math.max(0, isFinite(n) ? n : 0));
+}
+KNOBS.forEach(k => { k.defNorm = knobNorm(k, k.def); });
 
-    // --- Audio Engine Initialization ---
-    async function initAudio() {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        
-        // 1. Load AudioWorklet
-        const runglerCode = document.getElementById('rungler-processor-code').textContent;
-        const blob = new Blob([runglerCode], { type: 'application/javascript' });
-        await ctx.audioWorklet.addModule(URL.createObjectURL(blob));
-
-        // 2. Instantiate Rungler Worklet
-        runglerNode = new AudioWorkletNode(ctx, 'rungler-processor', {
-            numberOfInputs: 2,
-            numberOfOutputs: 1
-        });
-
-        // 3. Oscillators
-        oscA = ctx.createOscillator();
-        oscA.type = 'triangle'; 
-        oscA.start();
-
-        oscB = ctx.createOscillator();
-        oscB.type = 'triangle';
-        oscB.start();
-
-        // 4. Filter 
-        filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-
-        // 5. Routing Gains (Modulation Amounts)
-        g_runglerToA = ctx.createGain();
-        g_runglerToB = ctx.createGain();
-        g_runglerToCutoff = ctx.createGain();
-        g_aToCutoff = ctx.createGain();
-
-        // 6. Initialize Patch Points (The "Unrestricted" Layer)
-        // Every accessible point on the UI is now a GainNode.
-        // This allows inputs to be outputs and outputs to be inputs electrically.
-        
-        // Inputs
-        nodes.pitchA = ctx.createGain(); nodes.pitchA.gain.value = 1;
-        nodes.pitchB = ctx.createGain(); nodes.pitchB.gain.value = 1;
-        nodes.cutoff = ctx.createGain(); nodes.cutoff.gain.value = 1;
-        
-        // Outputs
-        nodes.sqA = ctx.createGain();
-        nodes.triA = ctx.createGain();
-        nodes.sqB = ctx.createGain();
-        nodes.triB = ctx.createGain();
-        nodes.rungler = ctx.createGain();
-        nodes.main = ctx.createGain();
-
-        // Connect Input Gains to Targets
-        nodes.pitchA.connect(oscA.frequency);
-        nodes.pitchB.connect(oscB.frequency);
-        nodes.cutoff.connect(filter.frequency);
-
-        // 7. COMPARATOR / PWM CIRCUIT
-        let shaperA = ctx.createWaveShaper();
-        shaperA.curve = makeComparatorCurve(); 
-        let shaperB = ctx.createWaveShaper();
-        shaperB.curve = makeComparatorCurve();
-
-        let pwmMixerA = ctx.createGain();
-        let pwmMixerB = ctx.createGain();
-        
-        let pwmGainA = ctx.createGain(); 
-        pwmGainA.gain.value = 0.8; 
-        let pwmGainB = ctx.createGain();
-        pwmGainB.gain.value = 0.8;
-
-        // 8. Wiring the Circuit
-        
-        // Triangle Outputs (Direct)
-        oscA.connect(nodes.triA);
-        oscB.connect(nodes.triB);
-
-        // Comparator A Flow: OscA(Tri) + Rungler(PWM) -> Shaper -> SqOut
-        oscA.connect(pwmMixerA);
-        runglerNode.connect(pwmGainA).connect(pwmMixerA); 
-        pwmMixerA.connect(shaperA).connect(nodes.sqA);
-
-        // Comparator B Flow: OscB(Tri) + Rungler(PWM) -> Shaper -> SqOut
-        oscB.connect(pwmMixerB);
-        runglerNode.connect(pwmGainB).connect(pwmMixerB); 
-        pwmMixerB.connect(shaperB).connect(nodes.sqB);
-
-        // Rungler Worklet Inputs (Feedback Loop)
-        shaperA.connect(runglerNode, 0, 0);
-        shaperB.connect(runglerNode, 0, 1);
-
-        // Rungler Output
-        runglerNode.connect(nodes.rungler);
-
-        // 9. Internal Connections (Pitch/Filter Mod)
-        nodes.rungler.connect(g_runglerToA).connect(oscA.frequency);
-        nodes.rungler.connect(g_runglerToB).connect(oscB.frequency);
-        nodes.rungler.connect(g_runglerToCutoff).connect(filter.frequency);
-        oscA.connect(g_aToCutoff).connect(filter.frequency);
-
-        // 10. Main Audio Path
-        nodes.sqA.connect(filter);
-        nodes.sqB.connect(filter);
-        nodes.triA.connect(filter); 
-        
-        filter.connect(nodes.main);
-        
-        mainVolume = ctx.createGain();
-        mainVolume.gain.value = 0.4; 
-        nodes.main.connect(mainVolume);
-        mainVolume.connect(ctx.destination);
-        
-        // 11. Analysis for Visuals
-        analyzer = ctx.createAnalyser();
-        nodes.main.connect(analyzer);
-
-        ana_sqA = createLEDAnalyzer(nodes.sqA);
-        ana_sqB = createLEDAnalyzer(nodes.sqB);
-        ana_triA = createLEDAnalyzer(nodes.triA);
-        ana_triB = createLEDAnalyzer(nodes.triB);
-        ana_rungler = createLEDAnalyzer(nodes.rungler);
-
-        initializeControls();
-        animate();
+function formatKnob(spec, n) {
+    const v = knobValue(spec, n);
+    switch (spec.unit) {
+        case 'Hz': return v >= 1000 ? (v / 1000).toFixed(2) + ' kHz' : v >= 100 ? v.toFixed(0) + ' Hz' : v >= 10 ? v.toFixed(1) + ' Hz' : v.toFixed(2) + ' Hz';
+        case 'oct': return '± ' + v.toFixed(2) + ' oct';
+        case '%': return Math.round(v * 100) + ' %';
+        case 'dB': return (spec.id === 'level' && n <= 0.0005) ? '−∞ dB' : (v >= 0 ? '+' : '') + v.toFixed(1) + ' dB';
+        case 's': return v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
+        case 'mode': return v < 0.12 ? 'LOWPASS' : v < 0.4 ? 'LP ⟶ BP' : v < 0.6 ? 'BANDPASS' : v < 0.88 ? 'BP ⟶ HP' : 'HIGHPASS';
+        default: return v.toFixed(2);
     }
+}
 
-    function createLEDAnalyzer(sourceNode) {
-        let ana = ctx.createAnalyser();
-        ana.fftSize = 32;
-        sourceNode.connect(ana);
-        return ana;
-    }
+// Build a preset from real-world units (Hz, oct, dB …). Unspecified knobs use defaults.
+function makePreset(name, real, cables) {
+    const knobs = {};
+    KNOBS.forEach(k => { knobs[k.id] = (real && k.id in real) ? knobNorm(k, real[k.id]) : k.defNorm; });
+    return { name, knobs, cables: (cables || []).map(c => ({ from: c[0], to: c[1], amt: c.length > 2 ? c[2] : 1 })) };
+}
 
-    function makeComparatorCurve() {
-        const n_samples = 44100;
-        const curve = new Float32Array(n_samples);
-        for (let i = 0; i < n_samples; ++i) {
-            const x = i * 2 / n_samples - 1;
-            curve[i] = x < 0 ? -1 : 1; 
-        }
-        return curve;
-    }
+const FACTORY_PRESETS = [
+    makePreset('Init', {}),
+    makePreset('Rungler Melody', { pitchA: 220, runA: 1.2, pitchB: 5.5, runB: 0, chaos: 0, pwm: 0.2, cutoff: 1400, res: 0.62, runF: 1.6, modF: 0.3, drive: 4, echoTime: 0.27, echoAmt: 0.38, level: -6 }),
+    makePreset('Slow Tide', { pitchA: 0.25, runA: 0.1, pitchB: 110, runB: 0.15, chaos: 0.2, pwm: 0.1, cutoff: 700, res: 0.6, modF: 2, runF: 0.6, drive: 4, echoTime: 0.48, echoAmt: 0.5, level: -6 }),
+    makePreset('Chaos Storm', { pitchA: 310, runA: 2.4, fmA: 0.7, pitchB: 420, runB: 1.8, fmB: 0.5, chaos: 1, pwm: 0.5, cutoff: 2200, res: 0.7, mode: 0.2, runF: 2.8, modF: 1.6, drive: 12, echoTime: 0.09, echoAmt: 0.18, level: -1 },
+        [['run', 'cut', 0.5]]),
+    makePreset('Drone Bells', { pitchA: 55, runA: 0.25, pitchB: 0.9, runB: 0.4, chaos: 0.12, pwm: 0.1, cutoff: 420, res: 0.93, mode: 0.5, runF: 3.2, modF: 0, drive: 2, echoTime: 0.62, echoAmt: 0.55, level: 4 },
+        [['triB', 'cut', 0.6]]),
+    makePreset('Insect Choir', { pitchA: 1250, runA: 2.0, pitchB: 13, runB: 0.6, chaos: 0.6, pwm: 0.65, cutoff: 3800, res: 0.55, mode: 0.78, runF: 1.2, modF: 0.4, drive: 6, echoTime: 0.11, echoAmt: 0.42, level: 0 },
+        [['sqA', 'fin', 0.8], ['triB', 'pitchA', 0.5]]),
+    makePreset('Sub Pulse', { pitchA: 42, runA: 0.6, pitchB: 2.4, runB: 0.2, chaos: 0.3, pwm: 0.4, cutoff: 160, res: 0.82, mode: 0, runF: 2.0, modF: 1.4, drive: 15, echoTime: 0.42, echoAmt: 0.15, level: -4 },
+        [['triB', 'pitchA', -0.35]]),
+    makePreset('Feedback Garden', { pitchA: 92, runA: 0.7, fmA: 0.4, pitchB: 141, runB: 0.5, fmB: 0.3, chaos: 0.8, pwm: 0.3, cutoff: 900, res: 0.76, mode: 0.35, runF: 1.4, modF: 0.8, drive: 8, echoTime: 0.33, echoAmt: 0.3, level: 0 },
+        [['filt', 'pitchA', 0.25], ['pwm', 'cut', 0.4]]),
+    makePreset('Glitch Clock', { pitchA: 8.5, runA: 0.5, pitchB: 330, runB: 2.2, chaos: 0.9, pwm: 0.3, cutoff: 3000, res: 0.35, runF: 2.0, modF: 0, drive: 6, echoTime: 0.166, echoAmt: 0.45, level: -3 },
+        [['sqA', 'clk', 1], ['triB', 'fin', 1]]),
+];
 
-    // --- UI/Control Initialization ---
-    function initializeControls() {
-        UI.knobs.forEach(knob => {
-            if(knob.dataset.init === "true") return;
-            knob.dataset.init = "true";
-
-            let val = 0.5;
-            let min = parseFloat(knob.dataset.min);
-            let max = parseFloat(knob.dataset.max);
-            let paramName = knob.dataset.param;
-            let useLog = knob.dataset.scale === 'log';
-            
-            setKnob(knob, val);
-
-            let isDragging = false;
-            let startY;
-            let startVal;
-
-            knob.addEventListener('mousedown', (e) => {
-                isDragging = true;
-                startY = e.clientY;
-                startVal = val;
-                document.body.style.cursor = 'ns-resize';
-            });
-
-            window.addEventListener('mousemove', (e) => {
-                if (!isDragging) return;
-                let delta = startY - e.clientY;
-                val = Math.min(1, Math.max(0, startVal + delta * 0.01));
-                setKnob(knob, val);
-                
-                // SCALING LOGIC: Logarithmic vs Linear
-                let actualValue;
-                if (useLog) {
-                    actualValue = min * Math.pow(max / min, val);
-                } else {
-                    actualValue = min + (val * (max - min));
-                }
-                
-                updateParam(paramName, actualValue);
-            });
-
-            window.addEventListener('mouseup', () => {
-                isDragging = false;
-                document.body.style.cursor = 'default';
-            });
-            
-            // Initial value set (log-aware)
-            let initVal;
-            if (useLog) {
-                 initVal = min * Math.pow(max / min, 0.5);
-            } else {
-                 initVal = min + (0.5 * (max - min));
-            }
-            updateParam(paramName, initVal);
-        });
-
-        setupPatching();
-    }
-
-    function updateParam(name, value) {
-        if(!ctx) return;
-        const time = ctx.currentTime;
-        switch(name) {
-            case 'pitchA': oscA.frequency.setTargetAtTime(value, time, 0.05); break;
-            case 'pitchB': oscB.frequency.setTargetAtTime(value, time, 0.05); break;
-            case 'cutoff': filter.frequency.setTargetAtTime(value, time, 0.05); break;
-            case 'res': filter.Q.setTargetAtTime(value, time, 0.05); break;
-            case 'runglerToA': g_runglerToA.gain.setTargetAtTime(value, time, 0.05); break;
-            case 'runglerToB': g_runglerToB.gain.setTargetAtTime(value, time, 0.05); break;
-            case 'runglerToCutoff': g_runglerToCutoff.gain.setTargetAtTime(value, time, 0.05); break;
-            case 'aToCutoff': g_aToCutoff.gain.setTargetAtTime(value, time, 0.05); break;
-        }
-    }
-
-    function setKnob(el, val) {
-        let deg = -135 + (val * 270);
-        el.style.transform = `rotate(${deg}deg)`;
-    }
-
-    // --- Unrestricted Patching System ---
-    function setupPatching() {
-        UI.jacks.forEach(jack => {
-            jack.removeEventListener('mousedown', startPatch); 
-            jack.addEventListener('mousedown', startPatch);
-        });
-    }
-
-    function startPatch(e) {
-        const jack = e.target.closest('.jack');
-        if (!jack || jack.classList.contains('black')) return; 
-
-        e.preventDefault(); 
-        e.stopPropagation();
-        
-        // UNRESTRICTED: Highlight ALL jacks (except self and ground)
-        // This signifies that ANY connection is electrically possible
-        UI.jacks.forEach(j => {
-            if (j !== jack && !j.classList.contains('black')) {
-                j.classList.add('valid-target');
-            }
-        });
-
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        
-        let colorClass = Array.from(jack.classList).find(c => JACK_COLORS[c]);
-        let color = JACK_COLORS[colorClass] || '#ffffff';
-        
-        line.setAttribute('stroke', color);
-        line.setAttribute('stroke-width', '4');
-        line.setAttribute('fill', 'none');
-        line.setAttribute('stroke-linecap', 'round');
-        line.style.opacity = '0.8';
-        line.style.pointerEvents = 'none'; 
-        UI.canvas.appendChild(line);
-        
-        UI.activeCable = {
-            element: line,
-            startJack: jack,
-            startX: getCenter(jack).x,
-            startY: getCenter(jack).y
-        };
-
-        window.addEventListener('mousemove', dragPatch);
-        window.addEventListener('mouseup', endPatch);
-    }
-
-    function dragPatch(e) {
-        if(!UI.activeCable) return;
-        const endX = e.clientX;
-        const endY = e.clientY;
-        updateCableVisual(UI.activeCable, endX, endY);
-    }
-
-    function endPatch(e) {
-        window.removeEventListener('mousemove', dragPatch);
-        window.removeEventListener('mouseup', endPatch);
-        
-        UI.jacks.forEach(j => j.classList.remove('valid-target'));
-
-        let target = document.elementFromPoint(e.clientX, e.clientY);
-        if(target && !target.classList.contains('jack')) {
-            target = target.closest('.jack');
-        }
-
-        if (target && target.classList.contains('jack') && 
-            target !== UI.activeCable.startJack && 
-            !target.classList.contains('black')) {
-                
-            finalizeConnection(UI.activeCable.startJack, target, UI.activeCable);
-        } else {
-            UI.activeCable.element.remove();
-        }
-        UI.activeCable = null;
-    }
-
-    function finalizeConnection(jack1, jack2, cableObj) {
-        // GENERIC CONNECTION LOGIC
-        // We do not check for 'input' vs 'output' types anymore.
-        // We simply map the jack to its underlying AudioNode and connect them.
-        
-        let node1 = nodes[jack1.dataset.node];
-        let node2 = nodes[jack2.dataset.node];
-
-        if(node1 && node2) {
-            let cableGain = ctx.createGain();
-            cableGain.gain.value = 500; // Standard Modular Level Scaling
-            
-            // Flow: Jack 1 (Start) -> Cable -> Jack 2 (End)
-            // This works bi-directionally in the user's mind, but electrically we flow drag->drop.
-            node1.connect(cableGain);
-            cableGain.connect(node2);
-            
-            // Visual Snap
-            let endCoords = getCenter(jack2);
-            cableObj.startX = getCenter(jack1).x;
-            cableObj.startY = getCenter(jack1).y;
-            updateCableVisual(cableObj, endCoords.x, endCoords.y);
-            
-            UI.cables.push({ cable: cableObj, gain: cableGain });
-        } else {
-            cableObj.element.remove();
-        }
-    }
-
-    function getCenter(el) {
-        const rect = el.getBoundingClientRect();
-        return {
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2
-        };
-    }
-
-    function updateCableVisual(cable, endX, endY) {
-        const x1 = cable.startX;
-        const y1 = cable.startY;
-        
-        const dist = Math.sqrt(Math.pow(endX - x1, 2) + Math.pow(endY - y1, 2));
-        const slack = Math.min(150, dist * 0.4 + 20);
-        
-        const path = `M ${x1} ${y1} C ${x1} ${y1 + slack}, ${endX} ${endY + slack}, ${endX} ${endY}`;
-        cable.element.setAttribute('d', path);
-    }
-
-    // --- Visualization Loop ---
-    function getAverageVolume(ana) {
-        if(!ana) return 0;
-        let array = new Uint8Array(ana.frequencyBinCount);
-        ana.getByteTimeDomainData(array);
-        let sum = 0;
-        for(let i=0; i<array.length; i++) {
-            sum += Math.abs(array[i] - 128);
-        }
-        return sum / array.length; 
-    }
-
-    function animate() {
-        animationId = requestAnimationFrame(animate);
-        
-        // Scope
-        if(analyzer) {
-            const bufferLength = analyzer.frequencyBinCount;
-            const dataArray = new Uint8Array(bufferLength);
-            analyzer.getByteTimeDomainData(dataArray);
-
-            const w = UI.scope.width;
-            const h = UI.scope.height;
-            const c = UI.scopeCtx;
-
-            c.fillStyle = '#222';
-            c.fillRect(0, 0, w, h);
-            c.lineWidth = 2;
-            c.strokeStyle = '#3498db'; 
-            c.beginPath();
-
-            const sliceWidth = w * 1.0 / bufferLength;
-            let x = 0;
-
-            for(let i = 0; i < bufferLength; i++) {
-                const v = dataArray[i] / 128.0;
-                const y = v * h/2;
-                if(i === 0) c.moveTo(x, y);
-                else c.lineTo(x, y);
-                x += sliceWidth;
-            }
-            c.lineTo(w, h/2);
-            c.stroke();
-        }
-
-        // LEDs
-        // Helper to find jack by data-node attribute now
-        const setLed = (nodeName, val) => {
-            const el = document.querySelector(`.jack[data-node="${nodeName}"] .jack-led`);
-            if(el) el.style.opacity = Math.min(1, val * 0.2); 
-        };
-
-        if(isPlaying) {
-            setLed('sqA', getAverageVolume(ana_sqA));
-            setLed('triA', getAverageVolume(ana_triA));
-            setLed('sqB', getAverageVolume(ana_sqB));
-            setLed('triB', getAverageVolume(ana_triB));
-            setLed('rungler', getAverageVolume(ana_rungler));
-            // Inputs can be visualized too if we added analyzers to them, 
-            // but for now only outputs visualize signal generation.
-        }
-    }
-
-    document.getElementById('start-btn').addEventListener('click', function() {
-        if (!isPlaying) {
-            initAudio().then(() => {
-                isPlaying = true;
-                this.textContent = "POWER OFF";
-                this.style.background = "#e74c3c";
-            });
-        } else {
-            ctx.suspend(); 
-            isPlaying = false;
-            cancelAnimationFrame(animationId);
-            this.textContent = "POWER ON";
-            this.style.background = "#333";
-        }
+// Validate anything that comes from storage or an imported file.
+function sanitizePreset(p) {
+    if (!p || typeof p !== 'object' || typeof p.name !== 'string' || !p.name.trim()) return null;
+    const knobs = {};
+    KNOBS.forEach(k => {
+        const v = p.knobs ? Number(p.knobs[k.id]) : NaN;
+        knobs[k.id] = isFinite(v) ? Math.min(1, Math.max(0, v)) : k.defNorm;
     });
+    const cables = [], seen = {};
+    (Array.isArray(p.cables) ? p.cables : []).forEach(c => {
+        if (!c || !JACKS[c.from] || !JACKS[c.to]) return;
+        if (JACKS[c.from].dir !== 'out' || JACKS[c.to].dir !== 'in') return;
+        const key = c.from + '>' + c.to;
+        if (seen[key]) return; seen[key] = 1;
+        let amt = Number(c.amt); if (!isFinite(amt)) amt = 1;
+        cables.push({ from: c.from, to: c.to, amt: Math.min(1, Math.max(-1, amt)) });
+    });
+    return { name: p.name.trim().slice(0, 40), knobs, cables: cables.slice(0, 32) };
+}
 
+// 24-bit PCM WAV with TPDF dither. Input: array of Float32Array channels.
+function encodeWav24(channels, sampleRate) {
+    const nCh = channels.length, n = channels[0].length, blockAlign = nCh * 3, dataLen = n * blockAlign;
+    const buf = new ArrayBuffer(44 + dataLen), v = new DataView(buf), u8 = new Uint8Array(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) u8[o + i] = s.charCodeAt(i); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * blockAlign, true);
+    v.setUint16(32, blockAlign, true); v.setUint16(34, 24, true);
+    str(36, 'data'); v.setUint32(40, dataLen, true);
+    let o = 44;
+    for (let i = 0; i < n; i++) {
+        for (let c = 0; c < nCh; c++) {
+            let s = Math.round(channels[c][i] * 8388607 + (Math.random() - Math.random()));
+            if (s > 8388607) s = 8388607; else if (s < -8388608) s = -8388608; else if (s !== s) s = 0;
+            if (s < 0) s += 0x1000000;
+            u8[o++] = s & 255; u8[o++] = (s >> 8) & 255; u8[o++] = (s >> 16) & 255;
+        }
+    }
+    return buf;
+}
+</script>
+
+<!-- ===================================================================== -->
+<!-- UI                                                                      -->
+<!-- ===================================================================== -->
+<script>
+(() => {
+    const $ = (s) => document.querySelector(s);
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const USER_KEY = 'inspirationBox.userPresets.v1';
+    const SESSION_KEY = 'inspirationBox.session.v1';
+
+    const enc = $('#enclosure'), stage = $('#stage'), svg = $('#cables');
+    const knobEls = {}, jackEls = {}, ledEls = {}, normalEls = {}, regLeds = [];
+    const state = { knobs: {}, cables: [], presetKey: 'f:1', presetName: '', dirty: false };
+    const audio = { ctx: null, node: null, analyser: null, running: false, starting: false };
+    const UI = { scale: 1, drag: null, lcdTimer: 0 };
+    let userPresets = [];
+
+    function el(tag, cls, text) {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+    }
+    function svgEl(tag, attrs) {
+        const e = document.createElementNS(SVGNS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+    }
+    function status(msg) {
+        const s = $('#status'); s.textContent = msg || '';
+        clearTimeout(status.t); if (msg) status.t = setTimeout(() => { s.textContent = ''; }, 6000);
+    }
+
+    // ---------------------------------------------------------------- panel
+    function buildPanel() {
+        LAYOUT.forEach(col => {
+            const c = el('div', 'col');
+            c.appendChild(el('div', 'col-title', col.title));
+            col.cells.forEach(id => {
+                const cell = el('div', 'cell');
+                cell.appendChild(id === '@register' ? makeRegister() : makeKnob(KNOB_MAP[id]));
+                c.appendChild(cell);
+            });
+            const jr = el('div', 'jack-row');
+            col.jacks.forEach(j => jr.appendChild(makeJack(j)));
+            c.appendChild(jr);
+            enc.insertBefore(c, svg);
+        });
+    }
+
+    function makeRegister() {
+        const w = el('div', 'register');
+        const grid = el('div', 'reg-leds');
+        grid.title = '8-bit rungler shift register (yellow = 3 bits feeding the DAC)';
+        for (let i = 7; i >= 0; i--) {
+            const led = el('div', 'reg-led' + (i >= 5 ? ' dac' : ''));
+            regLeds[i] = led; grid.appendChild(led);
+        }
+        w.append(grid, el('div', 'klabel', 'Register'));
+        return w;
+    }
+
+    function makeKnob(spec) {
+        const wrap = el('div', 'knob-wrap');
+        const k = el('div', 'knob');
+        k.tabIndex = 0;
+        k.setAttribute('role', 'slider');
+        k.setAttribute('aria-label', spec.label);
+        k.setAttribute('aria-valuemin', '0');
+        k.setAttribute('aria-valuemax', '100');
+        k.title = spec.label;
+        k.append(el('div', 'ring'), el('div', 'cap'));
+        wrap.append(k, el('div', 'klabel', spec.label));
+        knobEls[spec.id] = k;
+
+        let pid = null, lastY = 0;
+        k.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault(); k.focus({ preventScroll: true });
+            k.setPointerCapture(e.pointerId); pid = e.pointerId; lastY = e.clientY;
+            k.classList.add('active'); showValue(spec.id);
+        });
+        k.addEventListener('pointermove', (e) => {
+            if (pid !== e.pointerId) return;
+            const dy = lastY - e.clientY; lastY = e.clientY;
+            setKnob(spec.id, state.knobs[spec.id] + dy * (e.shiftKey ? 0.0012 : 0.006));
+        });
+        const end = (e) => { if (pid !== e.pointerId) return; pid = null; k.classList.remove('active'); };
+        k.addEventListener('pointerup', end);
+        k.addEventListener('pointercancel', end);
+        k.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            setKnob(spec.id, state.knobs[spec.id] - Math.sign(e.deltaY) * (e.shiftKey ? 0.002 : 0.012));
+        }, { passive: false });
+        k.addEventListener('dblclick', () => setKnob(spec.id, spec.defNorm));
+        k.addEventListener('keydown', (e) => {
+            const step = e.shiftKey ? 0.002 : 0.02, n = state.knobs[spec.id];
+            let v = null;
+            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') v = n + step;
+            else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') v = n - step;
+            else if (e.key === 'PageUp') v = n + 0.1;
+            else if (e.key === 'PageDown') v = n - 0.1;
+            else if (e.key === 'Home') v = 0;
+            else if (e.key === 'End') v = 1;
+            if (v !== null) { e.preventDefault(); setKnob(spec.id, v); }
+        });
+        k.addEventListener('focus', () => showValue(spec.id));
+        return wrap;
+    }
+
+    function makeJack(id) {
+        const spec = JACKS[id];
+        const wrap = el('div', 'jack-wrap');
+        const j = el('div', 'jack ' + spec.color + (spec.dir === 'in' ? ' input' : ''));
+        j.dataset.jack = id;
+        j.title = spec.title;
+        const led = el('div', 'jack-led');
+        j.appendChild(led);
+        wrap.append(j, el('div', 'jlabel', spec.label));
+        if (spec.normal) {
+            const n = el('div', 'normal', '◂ ' + spec.normal);
+            n.title = 'Normalled to ' + spec.normal + ' until something is patched in';
+            wrap.appendChild(n); normalEls[id] = n;
+        }
+        jackEls[id] = j; ledEls[id] = led;
+        j.addEventListener('pointerdown', onJackDown);
+        j.addEventListener('dblclick', () => removeCablesAt(id));
+        return wrap;
+    }
+
+    // ---------------------------------------------------------------- knobs
+    function setKnob(id, n, silent) {
+        const spec = KNOB_MAP[id];
+        n = Math.min(1, Math.max(0, n));
+        state.knobs[id] = n;
+        const k = knobEls[id];
+        k.style.setProperty('--deg', (n * 270) + 'deg');
+        k.style.setProperty('--rot', (-135 + n * 270) + 'deg');
+        k.setAttribute('aria-valuenow', String(Math.round(n * 100)));
+        k.setAttribute('aria-valuetext', formatKnob(spec, n));
+        if (audio.node) audio.node.port.postMessage({ t: 'param', id, v: knobValue(spec, n) });
+        if (!silent) { markDirty(); showValue(id); }
+    }
+
+    function realParams() {
+        const o = {};
+        KNOBS.forEach(k => { o[k.id] = knobValue(k, state.knobs[k.id]); });
+        return o;
+    }
+
+    // ---------------------------------------------------------------- LCD
+    function lcd(l1, l2) { $('#lcd1').textContent = l1; $('#lcd2').textContent = l2; }
+    function showPresetLcd() {
+        lcd(audio.running ? 'PRESET' : (audio.ctx ? 'STANDBY · PRESET' : 'PRESET · press power'),
+            (state.presetName || 'Untitled') + (state.dirty ? ' *' : ''));
+    }
+    function showTemp(l1, l2) {
+        lcd(l1, l2);
+        clearTimeout(UI.lcdTimer);
+        UI.lcdTimer = setTimeout(showPresetLcd, 2200);
+    }
+    function showValue(id) { const s = KNOB_MAP[id]; showTemp(s.label.toUpperCase(), formatKnob(s, state.knobs[id])); }
+
+    // ---------------------------------------------------------------- stage scaling
+    function fitStage() {
+        const W = enc.offsetWidth, H = enc.offsetHeight;
+        const host = stage.parentElement, cs = getComputedStyle(host);
+        const avail = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const s = Math.min(1, avail / W);
+        UI.scale = s;
+        enc.style.transform = 'scale(' + s + ')';
+        stage.style.width = (W * s) + 'px';
+        stage.style.height = (H * s) + 'px';
+        renderCables();
+    }
+    function toLocal(cx, cy) {
+        const r = enc.getBoundingClientRect();
+        return { x: (cx - r.left) / UI.scale, y: (cy - r.top) / UI.scale };
+    }
+    function jackCenter(id) {
+        const r = jackEls[id].getBoundingClientRect();
+        return toLocal(r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    // ---------------------------------------------------------------- cables
+    function cablePath(a, b) {
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const sag = Math.min(140, dist * 0.35 + 30);
+        return `M ${a.x} ${a.y} C ${a.x} ${a.y + sag}, ${b.x} ${b.y + sag}, ${b.x} ${b.y}`;
+    }
+    function cableName(c) { return JACKS[c.from].label + ' → ' + JACKS[c.to].label; }
+    function cableAmtText(c) { return (c.amt < 0 ? '−' : '') + Math.round(Math.abs(c.amt) * 100) + ' %' + (c.amt < 0 ? ' (inverted)' : ''); }
+
+    function renderCables() {
+        svg.querySelectorAll('g.cable').forEach(g => g.remove());
+        state.cables.forEach(c => {
+            const d = cablePath(jackCenter(c.from), jackCenter(c.to));
+            const color = JACK_COLORS[JACKS[c.from].color];
+            const g = svgEl('g', { class: 'cable' });
+            const main = svgEl('path', { d, class: 'cable-main', stroke: color });
+            main.style.opacity = String(0.4 + 0.55 * Math.abs(c.amt));
+            if (c.amt < 0) main.setAttribute('stroke-dasharray', '9 6');
+            const hit = svgEl('path', { d, class: 'cable-hit' });
+            const t = svgEl('title', {}); t.textContent = cableName(c) + ' · ' + cableAmtText(c) + ' — click to remove, scroll to set level';
+            hit.appendChild(t);
+            g.append(svgEl('path', { d, class: 'cable-shadow' }), main, hit);
+            hit.addEventListener('click', () => { removeCable(c); });
+            hit.addEventListener('pointerenter', () => showTemp('CABLE ' + cableName(c).toUpperCase(), cableAmtText(c)));
+            hit.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                c.amt = Math.round(Math.min(1, Math.max(-1, c.amt - Math.sign(e.deltaY) * 0.05)) * 100) / 100;
+                showTemp('CABLE ' + cableName(c).toUpperCase(), cableAmtText(c));
+                onPatchChanged();
+            }, { passive: false });
+            svg.appendChild(g);
+        });
+        Object.keys(JACKS).forEach(id => {
+            const used = state.cables.some(c => c.from === id || c.to === id);
+            jackEls[id].classList.toggle('plugged', used);
+            if (normalEls[id]) normalEls[id].classList.toggle('broken', state.cables.some(c => c.to === id));
+        });
+    }
+
+    function sendCables() {
+        if (!audio.node) return;
+        audio.node.port.postMessage({ t: 'cables', list: cableList() });
+    }
+    function cableList() {
+        return state.cables.map(c => ({ from: JACKS[c.from].idx, to: JACKS[c.to].idx, amt: c.amt }));
+    }
+    function onPatchChanged(silent) {
+        renderCables(); sendCables();
+        if (!silent) markDirty();
+    }
+    function addCable(from, to, amt) {
+        if (state.cables.some(c => c.from === from && c.to === to)) { status('Those jacks are already patched.'); return; }
+        if (state.cables.length >= 32) { status('Cable limit reached (32).'); return; }
+        state.cables.push({ from, to, amt });
+        onPatchChanged();
+        showTemp('PATCHED', JACKS[from].label + ' → ' + JACKS[to].label);
+    }
+    function removeCable(c) {
+        state.cables = state.cables.filter(x => x !== c);
+        onPatchChanged();
+        showTemp('REMOVED', cableName(c));
+    }
+    function removeCablesAt(id) {
+        const before = state.cables.length;
+        state.cables = state.cables.filter(c => c.from !== id && c.to !== id);
+        if (state.cables.length !== before) { onPatchChanged(); showTemp('CLEARED', JACKS[id].label); }
+    }
+
+    function onJackDown(e) {
+        if (e.button !== 0 || UI.drag) return;
+        const id = e.currentTarget.dataset.jack;
+        e.preventDefault();
+        if (e.altKey) { removeCablesAt(id); return; }
+        const dir = JACKS[id].dir;
+        const path = svgEl('path', { class: 'drag-cable', stroke: JACK_COLORS[JACKS[id].color] });
+        svg.appendChild(path);
+        UI.drag = { id, dir, pid: e.pointerId, path };
+        enc.classList.add('dragging');
+        Object.keys(jackEls).forEach(j => {
+            if (JACKS[j].dir !== dir) jackEls[j].classList.add('valid-target');
+            else if (j !== id) jackEls[j].classList.add('dim');
+        });
+        window.addEventListener('pointermove', onDragMove);
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragEnd);
+        onDragMove(e);
+    }
+    function onDragMove(e) {
+        const d = UI.drag; if (!d || e.pointerId !== d.pid) return;
+        d.path.setAttribute('d', cablePath(jackCenter(d.id), toLocal(e.clientX, e.clientY)));
+    }
+    function onDragEnd(e) {
+        const d = UI.drag; if (!d || e.pointerId !== d.pid) return;
+        window.removeEventListener('pointermove', onDragMove);
+        window.removeEventListener('pointerup', onDragEnd);
+        window.removeEventListener('pointercancel', onDragEnd);
+        d.path.remove(); UI.drag = null;
+        enc.classList.remove('dragging');
+        Object.values(jackEls).forEach(j => j.classList.remove('valid-target', 'dim'));
+        if (e.type === 'pointercancel') return;
+        const t = document.elementFromPoint(e.clientX, e.clientY);
+        const tj = t && t.closest ? t.closest('.jack') : null;
+        if (!tj || tj.dataset.jack === d.id) return;
+        const tid = tj.dataset.jack;
+        if (JACKS[tid].dir === d.dir) { status('Patch an output into an input (the blue jacks).'); return; }
+        addCable(d.dir === 'out' ? d.id : tid, d.dir === 'out' ? tid : d.id, 1);
+    }
+
+    // ---------------------------------------------------------------- presets
+    function snapshot(name) {
+        return { name, knobs: Object.assign({}, state.knobs), cables: state.cables.map(c => Object.assign({}, c)) };
+    }
+    function presetByKey(key) {
+        if (!key) return null;
+        const [t, i] = key.split(':');
+        return t === 'f' ? FACTORY_PRESETS[+i] : t === 'u' ? userPresets[+i] : null;
+    }
+    function loadUserPresets() {
+        try {
+            const raw = localStorage.getItem(USER_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr.map(sanitizePreset).filter(Boolean) : [];
+        } catch (e) { return []; }
+    }
+    function storeUserPresets() {
+        try { localStorage.setItem(USER_KEY, JSON.stringify(userPresets)); return true; }
+        catch (e) { return false; }
+    }
+    function rebuildPresetSelect() {
+        const sel = $('#presetSel');
+        sel.innerHTML = '';
+        const unsaved = el('option', null, '— unsaved patch —'); unsaved.value = ''; unsaved.disabled = true;
+        sel.appendChild(unsaved);
+        const gF = document.createElement('optgroup'); gF.label = 'Factory';
+        FACTORY_PRESETS.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'f:' + i; gF.appendChild(o); });
+        const gU = document.createElement('optgroup'); gU.label = 'User';
+        if (!userPresets.length) { const o = el('option', null, '(none saved yet)'); o.disabled = true; o.value = '-'; gU.appendChild(o); }
+        userPresets.forEach((p, i) => { const o = el('option', null, p.name); o.value = 'u:' + i; gU.appendChild(o); });
+        sel.append(gF, gU);
+        sel.value = state.presetKey || '';
+        $('#delP').disabled = !(state.presetKey && state.presetKey[0] === 'u');
+    }
+    function applyPreset(key) {
+        const p = presetByKey(key); if (!p) return;
+        KNOBS.forEach(k => setKnob(k.id, p.knobs[k.id] != null ? p.knobs[k.id] : k.defNorm, true));
+        state.cables = p.cables.map(c => Object.assign({}, c));
+        onPatchChanged(true);
+        state.presetKey = key; state.presetName = p.name; state.dirty = false;
+        $('#presetName').value = key[0] === 'u' ? p.name : '';
+        rebuildPresetSelect(); showPresetLcd(); saveSession();
+    }
+    function markDirty() {
+        if (!state.dirty) { state.dirty = true; showPresetLcd(); }
+        saveSession();
+    }
+    function stepPreset(dir) {
+        const keys = FACTORY_PRESETS.map((_, i) => 'f:' + i).concat(userPresets.map((_, i) => 'u:' + i));
+        let i = keys.indexOf(state.presetKey);
+        i = i < 0 ? 0 : (i + dir + keys.length) % keys.length;
+        applyPreset(keys[i]);
+    }
+    function savePreset() {
+        let name = $('#presetName').value.trim();
+        if (!name) {
+            const base = state.presetName || 'My Patch';
+            name = state.presetKey && state.presetKey[0] === 'u' ? base : base + ' (user)';
+        }
+        name = name.slice(0, 40);
+        const p = snapshot(name);
+        let i = userPresets.findIndex(u => u.name.toLowerCase() === name.toLowerCase());
+        const overwrite = i >= 0;
+        if (overwrite) userPresets[i] = p; else { userPresets.push(p); i = userPresets.length - 1; }
+        const ok = storeUserPresets();
+        state.presetKey = 'u:' + i; state.presetName = name; state.dirty = false;
+        $('#presetName').value = name;
+        rebuildPresetSelect(); showPresetLcd(); saveSession();
+        status((overwrite ? 'Updated “' : 'Saved “') + name + '”' +
+            (ok ? '.' : ' for this session only — browser storage is unavailable. Use Export to keep it.'));
+    }
+    function deletePreset() {
+        if (!state.presetKey || state.presetKey[0] !== 'u') return;
+        const i = +state.presetKey.split(':')[1], p = userPresets[i];
+        if (!p || !confirm('Delete preset “' + p.name + '”?')) return;
+        userPresets.splice(i, 1); storeUserPresets();
+        state.presetKey = ''; state.dirty = true;
+        rebuildPresetSelect(); showPresetLcd(); saveSession();
+        status('Deleted “' + p.name + '”. The current sound is still loaded.');
+    }
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = el('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function exportPresets() {
+        const list = userPresets.length ? userPresets : [snapshot(state.presetName || 'Exported Patch')];
+        const data = { format: 'inspiration-box-presets', version: 1, exported: new Date().toISOString(), presets: list };
+        downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'inspiration-box-presets.json');
+        status('Exported ' + list.length + ' preset' + (list.length === 1 ? '' : 's') + (userPresets.length ? '.' : ' (current patch — no user presets saved yet).'));
+    }
+    function importPresets(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            let d;
+            try { d = JSON.parse(reader.result); } catch (e) { status('That file is not valid JSON.'); return; }
+            const arr = Array.isArray(d) ? d : (d && Array.isArray(d.presets)) ? d.presets : [d];
+            const list = arr.map(sanitizePreset).filter(Boolean);
+            if (!list.length) { status('No presets found in that file.'); return; }
+            let firstIdx = -1;
+            list.forEach(p => {
+                let i = userPresets.findIndex(u => u.name.toLowerCase() === p.name.toLowerCase());
+                if (i >= 0) userPresets[i] = p; else { userPresets.push(p); i = userPresets.length - 1; }
+                if (firstIdx < 0) firstIdx = i;
+            });
+            const ok = storeUserPresets();
+            applyPreset('u:' + firstIdx);
+            status('Imported ' + list.length + ' preset' + (list.length === 1 ? '' : 's') + (ok ? '.' : ' (session only — storage unavailable).'));
+        };
+        reader.readAsText(file);
+    }
+    function randomize() {
+        const r = Math.random;
+        const set = {
+            pitchA: 0.15 + r() * 0.75, runA: r() * 0.8, fmA: r() < 0.4 ? r() * 0.5 : 0,
+            pitchB: 0.1 + r() * 0.8, runB: r() * 0.7, fmB: r() < 0.4 ? r() * 0.5 : 0,
+            chaos: r(), pwm: r() * 0.8, cutoff: 0.35 + r() * 0.55, res: r() * 0.9,
+            mode: r() < 0.6 ? r() * 0.4 : r(), runF: r() * 0.7, modF: r() * 0.5, drive: r() * 0.7,
+            echoTime: r(), echoAmt: r() * 0.6,
+        };
+        Object.keys(set).forEach(id => setKnob(id, set[id], true));
+        const outs = Object.keys(JACKS).filter(j => JACKS[j].dir === 'out');
+        const ins = Object.keys(JACKS).filter(j => JACKS[j].dir === 'in' && j !== 'out');
+        state.cables = [];
+        const n = Math.floor(r() * 4);
+        for (let i = 0; i < n; i++) {
+            const from = outs[Math.floor(r() * outs.length)], to = ins[Math.floor(r() * ins.length)];
+            if (state.cables.some(c => c.from === from && c.to === to)) continue;
+            state.cables.push({ from, to, amt: Math.round((r() < 0.75 ? 0.2 + r() * 0.8 : -(0.2 + r() * 0.6)) * 20) / 20 });
+        }
+        onPatchChanged(true);
+        state.presetKey = ''; state.presetName = 'Random'; state.dirty = true;
+        $('#presetName').value = '';
+        rebuildPresetSelect(); showPresetLcd(); saveSession();
+    }
+
+    // remember the current patch between visits (convenience only)
+    function saveSession() {
+        clearTimeout(saveSession.t);
+        saveSession.t = setTimeout(() => {
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({ key: state.presetKey, dirty: state.dirty, p: snapshot(state.presetName || 'Untitled') }));
+            } catch (e) { /* storage unavailable: ignore */ }
+        }, 400);
+    }
+    function restoreSession() {
+        try {
+            const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            const p = s && sanitizePreset(s.p);
+            if (!p) return false;
+            KNOBS.forEach(k => setKnob(k.id, p.knobs[k.id], true));
+            state.cables = p.cables; onPatchChanged(true);
+            state.presetKey = (typeof s.key === 'string' && presetByKey(s.key) && presetByKey(s.key).name === p.name) ? s.key : '';
+            state.presetName = p.name; state.dirty = !!s.dirty || !state.presetKey;
+            if (state.presetKey[0] === 'u') $('#presetName').value = p.name;
+            return true;
+        } catch (e) { return false; }
+    }
+
+    // ---------------------------------------------------------------- audio
+    async function initAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('Web Audio is not supported in this browser.');
+        const ctx = new AC({ latencyHint: 'interactive' });
+        if (!ctx.audioWorklet) throw new Error('AudioWorklet is not supported in this browser.');
+        const code = $('#engine-code').textContent;
+        const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+        try {
+            await ctx.audioWorklet.addModule(url);
+        } catch (err) {
+            // Opened from disk (file://): blob modules are refused, data: URLs are allowed.
+            await ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,' + encodeURIComponent(code));
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+        const node = new AudioWorkletNode(ctx, 'inspiration-engine', {
+            numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+            processorOptions: { params: realParams(), cables: cableList() },
+        });
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        node.connect(ctx.destination);
+        node.connect(analyser);
+        node.port.onmessage = (e) => onEngineMsg(e.data);
+        Object.assign(audio, { ctx, node, analyser });
+        $('#srTxt').textContent = (ctx.sampleRate / 1000).toFixed(1) + ' kHz';
+    }
+
+    async function togglePower() {
+        if (audio.starting) return;
+        const btn = $('#power');
+        try {
+            audio.starting = true;
+            if (!audio.ctx) { await initAudio(); await audio.ctx.resume(); audio.running = true; }
+            else if (audio.running) { await stopRec(); await audio.ctx.suspend(); audio.running = false; }
+            else { await audio.ctx.resume(); audio.running = true; }
+        } catch (err) {
+            status('Could not start audio: ' + (err && err.message ? err.message : err));
+        } finally { audio.starting = false; }
+        btn.textContent = audio.running ? 'Power Off' : 'Power On';
+        btn.classList.toggle('on', audio.running);
+        $('#recBtn').disabled = !audio.running;
+        if (!audio.running) clearLeds();
+        showPresetLcd();
+    }
+
+    // ---------------------------------------------------------------- meters & LEDs
+    const toDb = (x) => x > 0 ? 20 * Math.log10(x) : -Infinity;
+    const meterPct = (x) => Math.max(0, Math.min(1, (toDb(x) + 48) / 48)) * 100;
+    const meter = { hold: 0, holdT: 0, limT: 0 };
+
+    function onEngineMsg(d) {
+        if (d.t === 'm') {
+            $('#mL').style.width = meterPct(d.pl) + '%';
+            $('#mR').style.width = meterPct(d.pr) + '%';
+            const grDb = -toDb(d.gr);
+            $('#mGR').style.width = Math.min(100, grDb / 12 * 100) + '%';
+            const now = performance.now(), pk = Math.max(d.pl, d.pr);
+            if (pk >= meter.hold || now - meter.holdT > 1500) { meter.hold = pk; meter.holdT = now; }
+            $('#peakTxt').textContent = 'PEAK ' + (meter.hold > 0 ? toDb(meter.hold).toFixed(1) : '−∞') + ' dBFS';
+            if (grDb > 0.5) meter.limT = now;
+            $('#limTag').classList.toggle('lit', now - meter.limT < 300);
+            const ot = $('#overTag');
+            ot.textContent = d.overs + ' OVERS';
+            ot.className = 'tag ' + (d.overs ? 'bad' : 'ok');
+            for (let i = 0; i < 8; i++) regLeds[i].classList.toggle('on', !!((d.reg >> i) & 1));
+            Object.keys(JACKS).forEach(id => {
+                const s = JACKS[id];
+                const v = s.dir === 'out' ? (d.src[s.idx] + 1) / 2 : Math.min(1, d.inp[s.idx]);
+                ledEls[id].style.opacity = String(Math.max(0, Math.min(1, v)) * 0.95);
+            });
+        } else if (d.t === 'rc') {
+            rec.L.push(d.L); rec.R.push(d.R); rec.frames += d.L.length;
+        } else if (d.t === 'recEnd') {
+            finishTake();
+        }
+    }
+    function clearLeds() {
+        Object.values(ledEls).forEach(l => { l.style.opacity = '0'; });
+        regLeds.forEach(l => l.classList.remove('on'));
+        ['#mL', '#mR', '#mGR'].forEach(s => { $(s).style.width = '0%'; });
+    }
+
+    // ---------------------------------------------------------------- scope
+    const scope = $('#scope'), sctx = scope.getContext('2d');
+    let scopeBuf = null;
+    function sizeScope() {
+        const dpr = window.devicePixelRatio || 1;
+        scope.width = Math.round(scope.clientWidth * dpr);
+        scope.height = Math.round(scope.clientHeight * dpr);
+    }
+    function drawScope() {
+        const w = scope.width, h = scope.height;
+        sctx.fillStyle = '#111'; sctx.fillRect(0, 0, w, h);
+        sctx.strokeStyle = '#262626'; sctx.lineWidth = 1;
+        sctx.beginPath(); sctx.moveTo(0, h / 2); sctx.lineTo(w, h / 2); sctx.stroke();
+        if (!audio.analyser || !audio.running) return;
+        const n = audio.analyser.fftSize;
+        if (!scopeBuf || scopeBuf.length !== n) scopeBuf = new Float32Array(n);
+        audio.analyser.getFloatTimeDomainData(scopeBuf);
+        let start = 0;
+        for (let i = 1; i < n / 2; i++) if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { start = i; break; }
+        const len = n / 2;
+        sctx.strokeStyle = '#3498db'; sctx.lineWidth = 2 * (window.devicePixelRatio || 1);
+        sctx.beginPath();
+        for (let i = 0; i < len; i++) {
+            const x = i / (len - 1) * w, y = h / 2 - scopeBuf[start + i] * (h / 2) * 0.95;
+            if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+        }
+        sctx.stroke();
+    }
+
+    // ---------------------------------------------------------------- recorder
+    const rec = { on: false, L: [], R: [], frames: 0, t0: 0, preset: '', resolve: null };
+    let takeCount = 0;
+    function startRec() {
+        if (!audio.running) { status('Power on to record.'); return; }
+        Object.assign(rec, { on: true, L: [], R: [], frames: 0, t0: audio.ctx.currentTime, preset: state.presetName || 'patch' });
+        audio.node.port.postMessage({ t: 'rec', on: true });
+        $('#recBtn').classList.add('on'); $('#recLabel').textContent = 'Stop';
+    }
+    function stopRec() {
+        if (!rec.on) return Promise.resolve();
+        rec.on = false;
+        $('#recBtn').classList.remove('on'); $('#recLabel').textContent = 'Record';
+        return new Promise(res => {
+            rec.resolve = res;
+            audio.node.port.postMessage({ t: 'rec', on: false });
+            setTimeout(() => { if (rec.resolve) { status('Recorder did not respond; take may be incomplete.'); finishTake(); } }, 1500);
+        });
+    }
+    function finishTake() {
+        const done = rec.resolve; rec.resolve = null;
+        const n = rec.frames;
+        if (n > 0) {
+            const L = new Float32Array(n), R = new Float32Array(n);
+            let o = 0, peak = 0;
+            rec.L.forEach((c, i) => { L.set(c, o); R.set(rec.R[i], o); o += c.length; });
+            for (let i = 0; i < n; i++) { const a = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (a > peak) peak = a; }
+            const sr = audio.ctx.sampleRate;
+            const wav = encodeWav24([L, R], sr);
+            addTake(new Blob([wav], { type: 'audio/wav' }), n / sr, peak, sr, rec.preset);
+        }
+        rec.L = []; rec.R = []; rec.frames = 0;
+        if (done) done();
+    }
+    function fmtTime(t) {
+        const m = Math.floor(t / 60), s = t - m * 60;
+        return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0');
+    }
+    function addTake(blob, dur, peak, sr, preset) {
+        takeCount++;
+        const url = URL.createObjectURL(blob);
+        const d = new Date(), pad = (x) => String(x).padStart(2, '0');
+        const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+        const slug = preset.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'patch';
+        const filename = 'inspiration-box_' + slug + '_' + stamp + '.wav';
+        const li = el('li', 'take');
+        const meta = el('div', 'meta');
+        const title = el('b', null, 'Take ' + takeCount + ' · ' + preset);
+        meta.append(title, document.createTextNode(fmtTime(dur) + ' · ' + (sr / 1000).toFixed(1) + ' kHz / 24-bit · peak ' +
+            (peak > 0 ? toDb(peak).toFixed(1) : '−∞') + ' dBFS · ' + (blob.size / 1048576).toFixed(1) + ' MB'));
+        const player = el('audio'); player.controls = true; player.preload = 'metadata'; player.src = url;
+        const dl = el('a', 'btn', 'Download WAV'); dl.href = url; dl.download = filename;
+        const del = el('button', 'btn icon', '✕'); del.title = 'Discard take'; del.setAttribute('aria-label', 'Discard take');
+        del.addEventListener('click', () => { URL.revokeObjectURL(url); li.remove(); });
+        li.append(meta, player, dl, del);
+        $('#takes').prepend(li);
+        status('Recorded ' + fmtTime(dur) + ' — ready to download.');
+    }
+
+    // ---------------------------------------------------------------- main loop
+    function frame() {
+        drawScope();
+        if (rec.on && audio.ctx) $('#recTime').textContent = fmtTime(audio.ctx.currentTime - rec.t0);
+        requestAnimationFrame(frame);
+    }
+
+    // ---------------------------------------------------------------- wiring
+    buildPanel();
+    userPresets = loadUserPresets();
+    KNOBS.forEach(k => setKnob(k.id, k.defNorm, true));
+    if (restoreSession()) { rebuildPresetSelect(); showPresetLcd(); }
+    else applyPreset('f:1');
+
+    $('#power').addEventListener('click', togglePower);
+    $('#presetSel').addEventListener('change', (e) => applyPreset(e.target.value));
+    $('#prevP').addEventListener('click', () => stepPreset(-1));
+    $('#nextP').addEventListener('click', () => stepPreset(1));
+    $('#randP').addEventListener('click', randomize);
+    $('#saveP').addEventListener('click', savePreset);
+    $('#presetName').addEventListener('keydown', (e) => { if (e.key === 'Enter') savePreset(); });
+    $('#delP').addEventListener('click', deletePreset);
+    $('#exportP').addEventListener('click', exportPresets);
+    $('#importP').addEventListener('click', () => $('#importFile').click());
+    $('#importFile').addEventListener('change', (e) => { if (e.target.files[0]) importPresets(e.target.files[0]); e.target.value = ''; });
+    $('#recBtn').addEventListener('click', () => { if (rec.on) stopRec(); else startRec(); });
+
+    window.addEventListener('resize', () => { fitStage(); sizeScope(); });
+    fitStage(); sizeScope();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
+    requestAnimationFrame(frame);
+})();
 </script>
 </body>
-</html>
-    
-  </body>
-  
 </html>
